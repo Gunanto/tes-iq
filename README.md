@@ -169,9 +169,13 @@ If you discover a security issue, please report it following our [Security Polic
 
 <!-- BEGIN gh-mutual-linking -->
 
----
-
 ### Related projects
 
-- [**iq**](https://github.com/didvc/iq) — Greater Male Variability in IQ: Upper Tail Ratio Analysis up to IQ 175
+- [**puzzle-games**](https://github.com/oss-awesome/puzzle-games) — Awesome list of 2,200+ small OSS puzzle games/tooling on GitHub
+- [**life**](https://github.com/tui-apps/life) — Animated Conway's Game of Life in your terminal (Go, Bubble Tea)
+- [**algebra-visual**](https://github.com/tui-apps/algebra-visual) — Live terminal function grapher: plot y = f(x) as you type (Go, Bubble Tea, ntcharts)
+- [**gmv**](https://github.com/iq-misc/gmv) — Greater Male Variability in IQ: Upper Tail Ratio Analysis up to IQ 175
+- [**qiskit-getting-started**](https://github.com/didvc/qiskit-getting-started) — 🚀 Learn quantum computing with Qiskit! Comprehensive tutorials, examples, and algorithms for beginners. Features Bell states, quantum…
+- [**prolog-logic-puzzle-solver**](https://github.com/didvc/prolog-logic-puzzle-solver) — Interactive logic puzzle solver using Prolog and WebAssembly with step-by-step reasoning visualization
+- [**Kuso-Physics**](https://github.com/KusoGames/Kuso-Physics) — Open-source chaos physics game. Built with Next.js. Easily self-host on GitHub Pages.
 <!-- END gh-mutual-linking -->
