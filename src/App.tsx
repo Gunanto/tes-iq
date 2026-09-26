@@ -182,7 +182,7 @@ function App() {
               Retry Level
             </button>
             <a
-              href="https://github.com/yuis-ice/rpm-iq-exam"
+              href="https://github.com/iq-misc/rpm-iq-exam"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full bg-gray-800 text-white py-3 px-4 rounded-lg hover:bg-gray-900 transition-colors font-medium flex items-center justify-center gap-2"
@@ -209,7 +209,7 @@ function App() {
               Test your pattern recognition and logical reasoning skills with these classic intelligence puzzles.
             </p>
             <a
-              href="https://github.com/yuis-ice/rpm-iq-exam"
+              href="https://github.com/iq-misc/rpm-iq-exam"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors text-sm"
@@ -246,7 +246,7 @@ function App() {
             <span>Score: {gameState.score}</span>
             <span>Accuracy: {gameState.score > 0 ? Math.round((gameState.score / (gameState.currentPuzzle || 1)) * 100) : 0}%</span>
             <a
-              href="https://github.com/yuis-ice/rpm-iq-exam"
+              href="https://github.com/iq-misc/rpm-iq-exam"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-500 hover:text-gray-700 transition-colors"

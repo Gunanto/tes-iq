@@ -1,37 +1,37 @@
-# RPM IQ Exam 🧠
+# RPM IQ Exam
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub issues](https://img.shields.io/github/issues/yuis-ice/rpm-iq-exam)](https://github.com/yuis-ice/rpm-iq-exam/issues)
-[![GitHub stars](https://img.shields.io/github/stars/yuis-ice/rpm-iq-exam)](https://github.com/yuis-ice/rpm-iq-exam/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/iq-misc/rpm-iq-exam)](https://github.com/iq-misc/rpm-iq-exam/issues)
+[![GitHub stars](https://img.shields.io/github/stars/iq-misc/rpm-iq-exam)](https://github.com/iq-misc/rpm-iq-exam/stargazers)
 [![Demo](https://img.shields.io/badge/Demo-Live-brightgreen)](https://rpmtest.pages.dev/)
 
 An IQ Test SPA Application compatible with Raven's Progressive Matrices (RPM) puzzles
 
-## 🚀 [Live Demo](https://rpmtest.pages.dev/)
+## [Live Demo](https://rpmtest.pages.dev/)
 
-Try the RPM IQ Exam now at **https://rpmtest.pages.dev/**
+Try the RPM IQ Exam now at https://rpmtest.pages.dev/
 
-## 📷 Screenshot
+## Screenshot
 
 ![RPM IQ Exam Screenshot](screenshot.png)
 
 *Example of Level 4 puzzle - identify the pattern and select the missing piece*
 
-## 📖 Overview
+## Overview
 
 RPM IQ Exam is a modern Single Page Application (SPA) based on Raven's Progressive Matrices tests. It provides scientifically validated pattern recognition tests to measure cognitive abilities and reasoning skills.
 
 ### Key Features
 
-- 🧩 **Authentic RPM Puzzles**: Scientifically validated pattern-based questions
-- 🎯 **Adaptive Testing**: Difficulty adjustment based on user ability
-- 📊 **Detailed Analysis**: Comprehensive results and performance analytics
-- 📱 **Responsive Design**: Optimal experience on all devices
-- ♿ **Accessibility**: WCAG 2.1 compliant inclusive design
-- 🌐 **Multi-language Support**: English and Japanese supported
-- 🎨 **Modern UI**: Intuitive and beautiful user interface
+- Authentic RPM Puzzles: Scientifically validated pattern-based questions
+- Adaptive Testing: Difficulty adjustment based on user ability
+- Detailed Analysis: Comprehensive results and performance analytics
+- Responsive Design: Optimal experience on all devices
+- Accessibility: WCAG 2.1 compliant inclusive design
+- Multi-language Support: English and Japanese supported
+- Modern UI: Intuitive and beautiful user interface
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -42,7 +42,7 @@ RPM IQ Exam is a modern Single Page Application (SPA) based on Raven's Progressi
 
 ```bash
 # Clone the repository
-git clone https://github.com/yuis-ice/rpm-iq-exam.git
+git clone https://github.com/iq-misc/rpm-iq-exam.git
 
 # Navigate to project directory
 cd rpm-iq-exam
@@ -64,12 +64,12 @@ npm run build
 npm run preview
 ```
 
-## 🎮 How to Use
+## How to Use
 
-1. **Start Test**: Begin the test from the main page
-2. **Answer Questions**: Select the optimal answer from the presented patterns
-3. **Progress**: Automatically advance to the next question after each answer
-4. **View Results**: Check detailed analysis results after test completion
+1. Start Test: Begin the test from the main page
+2. Answer Questions: Select the optimal answer from the presented patterns
+3. Progress: Automatically advance to the next question after each answer
+4. View Results: Check detailed analysis results after test completion
 
 ### About RPM Puzzles
 
@@ -79,17 +79,17 @@ Raven's Progressive Matrices:
 - Scientifically recognized indicator of fluid intelligence
 - Widely used in education, psychology, and HR fields
 
-## 🏗️ Tech Stack
+## Tech Stack
 
-- **Frontend**: React 18
-- **TypeScript**: Type-safe development
-- **Build Tool**: Vite
-- **Styling**: CSS Modules / Styled Components
-- **State Management**: React Context / Zustand
-- **Testing**: Jest, React Testing Library
-- **Linting**: ESLint, Prettier
+- Frontend: React 18
+- TypeScript: Type-safe development
+- Build Tool: Vite
+- Styling: CSS Modules / Styled Components
+- State Management: React Context / Zustand
+- Testing: Jest, React Testing Library
+- Linting: ESLint, Prettier
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 src/
@@ -103,7 +103,7 @@ src/
 └── tests/            # Test files
 ```
 
-## 🧪 Testing
+## Testing
 
 ```bash
 # Run all tests
@@ -116,7 +116,7 @@ npm run test:watch
 npm run test:coverage
 ```
 
-## 🤝 Contributing
+## Contributing
 
 We welcome contributions to the project! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
 
@@ -128,21 +128,21 @@ We welcome contributions to the project! Please see our [Contributing Guide](CON
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Create a Pull Request
 
-## 📝 License
+## License
 
 This project is released under the [MIT License](LICENSE).
 
-## 🔒 Security
+## Security
 
 If you discover a security issue, please report it following our [Security Policy](.github/SECURITY.md).
 
-## 📞 Support
+## Support
 
-- 🐛 Bug Reports: [Issue Tracker](https://github.com/yuis-ice/rpm-iq-exam/issues)
-- 💬 Questions & Discussions: [Discussions](https://github.com/yuis-ice/rpm-iq-exam/discussions)
-- 📚 Documentation: [Wiki](https://github.com/yuis-ice/rpm-iq-exam/wiki)
+- Bug Reports: [Issue Tracker](https://github.com/iq-misc/rpm-iq-exam/issues)
+- Questions & Discussions: [Discussions](https://github.com/iq-misc/rpm-iq-exam/discussions)
+- Documentation: [Wiki](https://github.com/iq-misc/rpm-iq-exam/wiki)
 
-## 🎯 Roadmap
+## Roadmap
 
 - [ ] Additional puzzle types
 - [ ] Detailed statistics and progress tracking
@@ -151,31 +151,31 @@ If you discover a security issue, please report it following our [Security Polic
 - [ ] API integration capabilities
 - [ ] Data export functionality
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Raven's Progressive Matrices researchers
 - Open source community
 - All contributors
 
-## 📊 Statistics
+## Statistics
 
-![GitHub repo size](https://img.shields.io/github/repo-size/yuis-ice/rpm-iq-exam)
-![GitHub commit activity](https://img.shields.io/github/commit-activity/m/yuis-ice/rpm-iq-exam)
-![GitHub last commit](https://img.shields.io/github/last-commit/yuis-ice/rpm-iq-exam)
+![GitHub repo size](https://img.shields.io/github/repo-size/iq-misc/rpm-iq-exam)
+![GitHub commit activity](https://img.shields.io/github/commit-activity/m/iq-misc/rpm-iq-exam)
+![GitHub last commit](https://img.shields.io/github/last-commit/iq-misc/rpm-iq-exam)
 
 ---
 
-**Experience better cognitive assessment with RPM IQ Exam!** 🚀
+Experience better cognitive assessment with RPM IQ Exam!
 
 <!-- BEGIN gh-mutual-linking -->
 
 ### Related projects
 
-- [**puzzle-games**](https://github.com/oss-awesome/puzzle-games) — Awesome list of 2,200+ small OSS puzzle games/tooling on GitHub
-- [**life**](https://github.com/tui-apps/life) — Animated Conway's Game of Life in your terminal (Go, Bubble Tea)
-- [**algebra-visual**](https://github.com/tui-apps/algebra-visual) — Live terminal function grapher: plot y = f(x) as you type (Go, Bubble Tea, ntcharts)
-- [**gmv**](https://github.com/iq-misc/gmv) — Greater Male Variability in IQ: Upper Tail Ratio Analysis up to IQ 175
-- [**qiskit-getting-started**](https://github.com/didvc/qiskit-getting-started) — 🚀 Learn quantum computing with Qiskit! Comprehensive tutorials, examples, and algorithms for beginners. Features Bell states, quantum…
-- [**prolog-logic-puzzle-solver**](https://github.com/didvc/prolog-logic-puzzle-solver) — Interactive logic puzzle solver using Prolog and WebAssembly with step-by-step reasoning visualization
-- [**Kuso-Physics**](https://github.com/KusoGames/Kuso-Physics) — Open-source chaos physics game. Built with Next.js. Easily self-host on GitHub Pages.
+- [puzzle-games](https://github.com/oss-awesome/puzzle-games): Awesome list of 2,200+ small OSS puzzle games/tooling on GitHub
+- [life](https://github.com/tui-apps/life): Animated Conway's Game of Life in your terminal (Go, Bubble Tea)
+- [algebra-visual](https://github.com/tui-apps/algebra-visual): Live terminal function grapher: plot y = f(x) as you type (Go, Bubble Tea, ntcharts)
+- [gmv](https://github.com/iq-misc/gmv): Greater Male Variability in IQ: Upper Tail Ratio Analysis up to IQ 175
+- [qiskit-getting-started](https://github.com/didvc/qiskit-getting-started): Learn quantum computing with Qiskit! Comprehensive tutorials, examples, and algorithms for beginners. Features Bell states, quantum…
+- [prolog-logic-puzzle-solver](https://github.com/didvc/prolog-logic-puzzle-solver): Interactive logic puzzle solver using Prolog and WebAssembly with step-by-step reasoning visualization
+- [Kuso-Physics](https://github.com/KusoGames/Kuso-Physics): Open-source chaos physics game. Built with Next.js. Easily self-host on GitHub Pages.
 <!-- END gh-mutual-linking -->
