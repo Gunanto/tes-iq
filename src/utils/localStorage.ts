@@ -1,6 +1,6 @@
 import { StoredGameData, Level } from '../types/game';
 
-const STORAGE_KEY = 'rpm-iq-exam-data';
+const STORAGE_KEY = 'tes-iq-data';
 
 const DEFAULT_DATA: StoredGameData = {
   highScore: 0,

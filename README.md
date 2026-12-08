@@ -1,173 +1,179 @@
-English · [繁體中文](README-zh-TW.md) · [简体中文](README-zh.md) · [Deutsch](README-de.md)
+Bahasa Indonesia · [English (repo asli)](https://github.com/iq-misc/rpm-iq-exam#readme) · [繁體中文](README-zh-TW.md) · [简体中文](README-zh.md) · [Deutsch](README-de.md)
 
-# RPM IQ Exam
+# Tes IQ
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub issues](https://img.shields.io/github/issues/iq-misc/rpm-iq-exam)](https://github.com/iq-misc/rpm-iq-exam/issues)
-[![GitHub stars](https://img.shields.io/github/stars/iq-misc/rpm-iq-exam)](https://github.com/iq-misc/rpm-iq-exam/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/Gunanto/tes-iq)](https://github.com/Gunanto/tes-iq/issues)
+[![GitHub stars](https://img.shields.io/github/stars/Gunanto/tes-iq)](https://github.com/Gunanto/tes-iq/stargazers)
 [![Demo](https://img.shields.io/badge/Demo-Live-brightgreen)](https://rpmtest.pages.dev/)
 
-An IQ Test SPA Application compatible with Raven's Progressive Matrices (RPM) puzzles
+Aplikasi tes IQ (SPA) berbasis Matriks Progresif Raven (RPM) — seluruh tampilan sudah diterjemahkan ke Bahasa Indonesia.
 
-## [Live Demo](https://rpmtest.pages.dev/)
+> Fork dari [iq-misc/rpm-iq-exam](https://github.com/iq-misc/rpm-iq-exam) dengan lisensi MIT. Terima kasih kepada pembuat aslinya.
 
-Try the RPM IQ Exam now at https://rpmtest.pages.dev/
+## [Demo Langsung](https://rpmtest.pages.dev/)
 
-## Screenshot
+Coba aplikasinya di https://rpmtest.pages.dev/ (demo repo asli, tampilannya masih Bahasa Inggris).
 
-![RPM IQ Exam Screenshot](screenshot.png)
+## Tangkapan Layar
 
-*Example of Level 4 puzzle - identify the pattern and select the missing piece*
+![Tangkapan layar Tes IQ](screenshot.png)
 
-## Overview
+*Contoh soal Level 4 — temukan polanya dan pilih potongan yang hilang*
 
-RPM IQ Exam is a modern Single Page Application (SPA) based on Raven's Progressive Matrices tests. It provides scientifically validated pattern recognition tests to measure cognitive abilities and reasoning skills.
+## Gambaran Umum
 
-### Key Features
+Tes IQ adalah aplikasi web modern (SPA) berbasis tes Matriks Progresif Raven. Aplikasi ini menyediakan tes pengenalan pola yang tervalidasi secara ilmiah untuk mengukur kemampuan kognitif dan penalaran.
 
-- Authentic RPM Puzzles: Scientifically validated pattern-based questions
-- Adaptive Testing: Difficulty adjustment based on user ability
-- Detailed Analysis: Comprehensive results and performance analytics
-- Responsive Design: Optimal experience on all devices
-- Accessibility: WCAG 2.1 compliant inclusive design
-- Multi-language Support: English and Japanese supported
-- Modern UI: Intuitive and beautiful user interface
+### Fitur Utama
 
-## Quick Start
+- Soal RPM Asli: Soal berbasis pola yang tervalidasi secara ilmiah
+- Tes Adaptif: Tingkat kesulitan menyesuaikan kemampuan pengguna
+- Analisis Detail: Hasil dan analisis performa yang menyeluruh
+- Desain Responsif: Nyaman digunakan di semua perangkat
+- Aksesibilitas: Desain inklusif sesuai WCAG 2.1
+- Bahasa Indonesia: Seluruh antarmuka sudah berbahasa Indonesia
+- Tampilan Modern: Antarmuka yang intuitif dan menarik
 
-### Prerequisites
+## Mulai Cepat
 
-- Node.js 18.0 or higher
-- npm or yarn
+### Prasyarat
 
-### Installation
+- Node.js 18.0 atau lebih baru (atau [Bun](https://bun.sh))
+- npm, yarn, atau bun
+
+### Instalasi
 
 ```bash
-# Clone the repository
-git clone https://github.com/iq-misc/rpm-iq-exam.git
+# Clone repositori
+git clone https://github.com/Gunanto/tes-iq.git
 
-# Navigate to project directory
-cd rpm-iq-exam
+# Masuk ke folder proyek
+cd tes-iq
 
-# Install dependencies
+# Instal dependensi
 npm install
+# atau: bun install
 
-# Start development server
+# Jalankan server pengembangan
 npm run dev
+# atau: bun run dev
 ```
 
 ### Build
 
 ```bash
-# Production build
+# Build produksi
 npm run build
+# atau: bun run build
 
-# Preview build
+# Pratinjau hasil build
 npm run preview
 ```
 
-## How to Use
+## Cara Menggunakan
 
-1. Start Test: Begin the test from the main page
-2. Answer Questions: Select the optimal answer from the presented patterns
-3. Progress: Automatically advance to the next question after each answer
-4. View Results: Check detailed analysis results after test completion
+1. Mulai Tes: Pilih level dari halaman utama
+2. Jawab Soal: Pilih jawaban yang paling tepat dari pola yang ditampilkan
+3. Progres: Otomatis lanjut ke soal berikutnya setelah menjawab
+4. Lihat Hasil: Cek analisis detail setelah tes selesai
 
-### About RPM Puzzles
+### Tentang Soal RPM
 
-Raven's Progressive Matrices:
-- Measure pattern recognition abilities
-- Language-independent intelligence test
-- Scientifically recognized indicator of fluid intelligence
-- Widely used in education, psychology, and HR fields
+Matriks Progresif Raven:
+- Mengukur kemampuan mengenali pola
+- Tes kecerdasan yang tidak bergantung pada bahasa
+- Indikator kecerdasan cair yang diakui secara ilmiah
+- Banyak digunakan di bidang pendidikan, psikologi, dan HR
 
-## Tech Stack
+## Teknologi
 
 - Frontend: React 18
-- TypeScript: Type-safe development
+- TypeScript: Pengembangan yang type-safe
 - Build Tool: Vite
-- Styling: CSS Modules / Styled Components
+- Styling: Tailwind CSS
 - State Management: React Context / Zustand
 - Testing: Jest, React Testing Library
 - Linting: ESLint, Prettier
 
-## Project Structure
+## Struktur Proyek
 
 ```
 src/
-├── components/        # Reusable components
-├── pages/            # Page components
+├── components/        # Komponen yang dapat dipakai ulang
+├── pages/            # Komponen halaman
 ├── hooks/            # Custom hooks
-├── utils/            # Utility functions
-├── types/            # TypeScript type definitions
-├── styles/           # Global styles
-├── assets/           # Static assets
+├── utils/            # Fungsi utilitas
+├── types/            # Definisi tipe TypeScript
+├── styles/           # Gaya global
+├── assets/           # Aset statis
 └── tests/            # Test files
 ```
 
 ## Testing
 
 ```bash
-# Run all tests
+# Jalankan semua tes
 npm run test
 
-# Run tests in watch mode
+# Jalankan tes dalam mode watch
 npm run test:watch
 
-# Generate test coverage
+# Hasilkan laporan cakupan tes
 npm run test:coverage
 ```
 
-## Contributing
+## Berkontribusi
 
-We welcome contributions to the project! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+Kontribusi sangat diterima! Silakan baca [Panduan Berkontribusi](CONTRIBUTING.md) untuk detailnya.
 
-### Development Workflow
+### Alur Pengembangan
 
-1. Fork this repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Create a Pull Request
+1. Fork repositori ini
+2. Buat branch fitur (`git checkout -b feature/fitur-menarik`)
+3. Commit perubahan (`git commit -m 'Tambah fitur menarik'`)
+4. Push ke branch (`git push origin feature/fitur-menarik`)
+5. Buat Pull Request
 
-## License
+## Lisensi
 
-This project is released under the [MIT License](LICENSE).
+Proyek ini dirilis di bawah [Lisensi MIT](LICENSE).
 
-## Security
+## Keamanan
 
-If you discover a security issue, please report it following our [Security Policy](.github/SECURITY.md).
+Jika menemukan masalah keamanan, silakan laporkan mengikuti [Kebijakan Keamanan](.github/SECURITY.md) kami.
 
-## Support
+## Dukungan
 
-- Bug Reports: [Issue Tracker](https://github.com/iq-misc/rpm-iq-exam/issues)
-- Questions & Discussions: [Discussions](https://github.com/iq-misc/rpm-iq-exam/discussions)
-- Documentation: [Wiki](https://github.com/iq-misc/rpm-iq-exam/wiki)
+- Laporan Bug: [Issue Tracker](https://github.com/Gunanto/tes-iq/issues)
+- Pertanyaan & Diskusi: [Discussions](https://github.com/Gunanto/tes-iq/discussions)
+- Dokumentasi: [Wiki](https://github.com/Gunanto/tes-iq/wiki)
 
-## Roadmap
+## Rencana Pengembangan
 
-- [ ] Additional puzzle types
-- [ ] Detailed statistics and progress tracking
-- [ ] Custom test configuration
-- [ ] Team/organization features
-- [ ] API integration capabilities
-- [ ] Data export functionality
+- [ ] Jenis soal tambahan
+- [ ] Statistik detail dan pelacakan progres
+- [ ] Konfigurasi tes kustom
+- [ ] Fitur tim/organisasi
+- [ ] Kemampuan integrasi API
+- [ ] Fitur ekspor data
 
-## Acknowledgments
+## Ucapan Terima Kasih
 
-- Raven's Progressive Matrices researchers
-- Open source community
-- All contributors
+- Para peneliti Matriks Progresif Raven
+- [iq-misc/rpm-iq-exam](https://github.com/iq-misc/rpm-iq-exam) sebagai proyek asli yang di-fork
+- Komunitas open source
+- Semua kontributor
 
-## Statistics
+## Statistik
 
-![GitHub repo size](https://img.shields.io/github/repo-size/iq-misc/rpm-iq-exam)
-![GitHub commit activity](https://img.shields.io/github/commit-activity/m/iq-misc/rpm-iq-exam)
-![GitHub last commit](https://img.shields.io/github/last-commit/iq-misc/rpm-iq-exam)
+![GitHub repo size](https://img.shields.io/github/repo-size/Gunanto/tes-iq)
+![GitHub commit activity](https://img.shields.io/github/commit-activity/m/Gunanto/tes-iq)
+![GitHub last commit](https://img.shields.io/github/last-commit/Gunanto/tes-iq)
 
 ---
 
-Experience better cognitive assessment with RPM IQ Exam!
+Rasakan asesmen kognitif yang lebih baik dengan Tes IQ!
 
 <!-- BEGIN gh-mutual-linking -->
 

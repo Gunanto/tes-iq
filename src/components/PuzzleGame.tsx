@@ -76,7 +76,7 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
     <div className="max-w-4xl mx-auto">
       <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 text-center">
-          What comes next in the pattern?
+          Apa kelanjutan polanya?
         </h2>
         
         {/* Matrix Display */}
@@ -104,7 +104,7 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
       {/* Answer Options */}
       <div className="bg-white rounded-2xl shadow-xl p-8">
         <h3 className="text-lg font-semibold text-gray-800 mb-6 text-center">
-          Choose the correct answer:
+          Pilih jawaban yang benar:
         </h3>
         
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-md mx-auto">
@@ -156,12 +156,12 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
               {isCorrect ? (
                 <>
                   <Check className="w-5 h-5" />
-                  <span className="font-medium">Correct!</span>
+                  <span className="font-medium">Benar!</span>
                 </>
               ) : (
                 <>
                   <X className="w-5 h-5" />
-                  <span className="font-medium">Incorrect</span>
+                  <span className="font-medium">Salah</span>
                 </>
               )}
             </div>

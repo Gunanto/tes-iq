@@ -89,14 +89,14 @@ export function calculateOverallIQ(
  * Get IQ classification string
  */
 export function getIQClassification(iq: number): string {
-  if (iq >= 145) return 'Genius';
-  if (iq >= 130) return 'Very Superior';
+  if (iq >= 145) return 'Jenius';
+  if (iq >= 130) return 'Sangat Superior';
   if (iq >= 120) return 'Superior';
-  if (iq >= 110) return 'High Average';
-  if (iq >= 90) return 'Average';
-  if (iq >= 80) return 'Low Average';
-  if (iq >= 70) return 'Borderline';
-  return 'Below Average';
+  if (iq >= 110) return 'Di Atas Rata-rata';
+  if (iq >= 90) return 'Rata-rata';
+  if (iq >= 80) return 'Rata-rata Bawah';
+  if (iq >= 70) return 'Ambang';
+  return 'Di Bawah Rata-rata';
 }
 
 /**

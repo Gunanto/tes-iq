@@ -13,48 +13,48 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
   const levels = [
     {
       level: 1 as Level,
-      title: "Beginner",
-      description: "Simple patterns with basic transformations",
+      title: "Pemula",
+      description: "Pola sederhana dengan perubahan dasar",
       icon: Brain,
       color: "from-green-400 to-green-600",
-      difficulty: "Easy"
+      difficulty: "Mudah"
     },
     {
       level: 2 as Level,
-      title: "Intermediate", 
-      description: "Multiple pattern rules and transformations",
+      title: "Menengah", 
+      description: "Beberapa aturan pola dan perubahan",
       icon: Star,
       color: "from-yellow-400 to-orange-500",
-      difficulty: "Medium"
+      difficulty: "Sedang"
     },
     {
       level: 3 as Level,
-      title: "Advanced",
-      description: "Complex patterns with multiple variables",
+      title: "Lanjutan",
+      description: "Pola rumit dengan banyak variabel",
       icon: Crown,
       color: "from-red-400 to-purple-600",
-      difficulty: "Hard"
+      difficulty: "Sulit"
     },
     {
       level: 4 as Level,
-      title: "Hell",
-      description: "Multi-dimensional transformations with recursive patterns",
+      title: "Neraka",
+      description: "Perubahan multi-dimensi dengan pola berulang",
       icon: Flame,
       color: "from-red-600 to-black",
-      difficulty: "Hell"
+      difficulty: "Neraka"
     },
     {
       level: 5 as Level,
-      title: "Celestial",
-      description: "Abstract mathematical relationships across dimensions",
+      title: "Khayangan",
+      description: "Hubungan matematika abstrak lintas dimensi",
       icon: Sparkles,
       color: "from-purple-600 to-indigo-900",
-      difficulty: "Celestial"
+      difficulty: "Khayangan"
     },
     {
       level: 6 as Level,
       title: "AI",
-      description: "Hyper-complex multi-variable recursive transformations",
+      description: "Perubahan rekursif multi-variabel yang sangat rumit",
       icon: Bot,
       color: "from-gray-800 to-black",
       difficulty: "AI"
@@ -67,16 +67,16 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
       <div className="bg-white rounded-xl shadow-md p-6 mb-8">
         <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
           <Trophy className="w-6 h-6 text-yellow-500" />
-          Your Statistics
+          Statistik Anda
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center">
             <div className="text-2xl font-bold text-blue-600">{storedData.highScore}</div>
-            <div className="text-sm text-gray-600">High Score</div>
+            <div className="text-sm text-gray-600">Skor Tertinggi</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-purple-600">{storedData.bestIQ}</div>
-            <div className="text-sm text-gray-600">Best IQ</div>
+            <div className="text-sm text-gray-600">IQ Terbaik</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-green-600">
@@ -84,13 +84,13 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
                 ? Math.round((storedData.correctAnswers / storedData.totalQuestionsAnswered) * 100)
                 : 0}%
             </div>
-            <div className="text-sm text-gray-600">Overall Accuracy</div>
+            <div className="text-sm text-gray-600">Akurasi Keseluruhan</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-orange-600">
               {Object.values(levelCompletionStatus).filter(Boolean).length}/6
             </div>
-            <div className="text-sm text-gray-600">Levels Completed</div>
+            <div className="text-sm text-gray-600">Level Selesai</div>
           </div>
         </div>
       </div>
@@ -138,7 +138,7 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
                 </div>
                 
                 <button className="w-full bg-gray-100 group-hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-lg transition-colors font-medium">
-                  Start Level {level.level}
+                  Mulai Level {level.level}
                 </button>
               </div>
             </div>
@@ -147,15 +147,15 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
       </div>
       
       <div className="mt-12 bg-white rounded-xl shadow-md p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">How to Play</h3>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">Cara Bermain</h3>
         <div className="grid md:grid-cols-3 gap-6 text-sm text-gray-600">
           <div className="flex items-start gap-3">
             <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-blue-600 font-bold text-xs">1</span>
             </div>
             <div>
-              <p className="font-medium text-gray-700 mb-1">Study the Pattern</p>
-              <p>Look at the 3×3 grid and identify the pattern or rule in the rows and columns.</p>
+              <p className="font-medium text-gray-700 mb-1">Amati Polanya</p>
+              <p>Perhatikan grid 3×3 dan temukan pola atau aturan pada baris dan kolomnya.</p>
             </div>
           </div>
           
@@ -164,8 +164,8 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
               <span className="text-blue-600 font-bold text-xs">2</span>
             </div>
             <div>
-              <p className="font-medium text-gray-700 mb-1">Find the Missing Piece</p>
-              <p>Determine what should go in the bottom-right empty square to complete the pattern.</p>
+              <p className="font-medium text-gray-700 mb-1">Temukan Potongan yang Hilang</p>
+              <p>Tentukan apa yang seharusnya mengisi kotak kosong di kanan bawah untuk melengkapi pola.</p>
             </div>
           </div>
           
@@ -174,8 +174,8 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
               <span className="text-blue-600 font-bold text-xs">3</span>
             </div>
             <div>
-              <p className="font-medium text-gray-700 mb-1">Choose Your Answer</p>
-              <p>Select the correct option from the multiple choices provided below the matrix.</p>
+              <p className="font-medium text-gray-700 mb-1">Pilih Jawaban Anda</p>
+              <p>Pilih jawaban yang benar dari pilihan yang tersedia di bawah matriks.</p>
             </div>
           </div>
         </div>

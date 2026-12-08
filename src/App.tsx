@@ -99,17 +99,17 @@ function App() {
     const percentage = (gameState.score / gameState.totalPuzzles) * 100;
     
     if (gameState.currentLevel! >= 4) {
-      // Messages for extreme difficulty levels
-      if (percentage >= 80) return "Extraordinary! You possess exceptional analytical intelligence.";
-      if (percentage >= 60) return "Impressive! Your pattern recognition abilities are remarkable.";
-      if (percentage >= 40) return "Challenging! These puzzles push the limits of human cognition.";
-      return "These puzzles are designed for the most gifted minds. Keep pushing your limits!";
+      // Pesan untuk level dengan kesulitan ekstrem
+      if (percentage >= 80) return "Luar biasa! Anda memiliki kecerdasan analitis yang istimewa.";
+      if (percentage >= 60) return "Mengagumkan! Kemampuan Anda mengenali pola sangat luar biasa.";
+      if (percentage >= 40) return "Menantang! Soal-soal ini menguji batas kemampuan berpikir manusia.";
+      return "Soal-soal ini dirancang untuk pikiran yang paling berbakat. Terus tantang batas kemampuan Anda!";
     } else {
-      // Messages for standard levels
-      if (percentage >= 80) return "Excellent! Outstanding pattern recognition.";
-      if (percentage >= 60) return "Good work! You're developing strong analytical skills.";
-      if (percentage >= 40) return "Not bad! Keep practicing to improve your pattern recognition.";
-      return "Keep trying! Pattern recognition improves with practice.";
+      // Pesan untuk level standar
+      if (percentage >= 80) return "Bagus sekali! Pengenalan pola Anda luar biasa.";
+      if (percentage >= 60) return "Kerja bagus! Kemampuan analitis Anda berkembang dengan baik.";
+      if (percentage >= 40) return "Tidak buruk! Terus berlatih untuk meningkatkan kemampuan mengenali pola.";
+      return "Terus mencoba! Kemampuan mengenali pola akan membaik dengan latihan.";
     }
   };
 
@@ -119,7 +119,7 @@ function App() {
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
           <div className="mb-6">
             <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">Level Complete!</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">Level Selesai!</h2>
             <p className="text-gray-600">Level {gameState.currentLevel}</p>
           </div>
           
@@ -142,26 +142,26 @@ function App() {
                 <span className="text-2xl font-bold text-blue-800">IQ: {gameState.iq}</span>
                 {isNewBestIQ && (
                   <span className="bg-yellow-400 text-yellow-800 text-xs px-2 py-1 rounded-full font-medium">
-                    NEW BEST!
+                    TERBAIK BARU!
                   </span>
                 )}
               </div>
               <div className="text-sm text-blue-700 text-center">
-                {getIQClassification(gameState.iq)} • {getIQPercentile(gameState.iq)}th percentile
+                {getIQClassification(gameState.iq)} • Persentil ke-{getIQPercentile(gameState.iq)}
               </div>
             </div>
             
             {/* Statistics */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div className="bg-gray-50 rounded-lg p-3 text-center">
-                <div className="font-semibold text-gray-800">High Score</div>
+                <div className="font-semibold text-gray-800">Skor Tertinggi</div>
                 <div className="text-2xl font-bold text-gray-700">
                   {storedData.highScore}
-                  {isNewHighScore && <span className="text-xs text-yellow-600 ml-1">NEW!</span>}
+                  {isNewHighScore && <span className="text-xs text-yellow-600 ml-1">BARU!</span>}
                 </div>
               </div>
               <div className="bg-gray-50 rounded-lg p-3 text-center">
-                <div className="font-semibold text-gray-800">Best IQ</div>
+                <div className="font-semibold text-gray-800">IQ Terbaik</div>
                 <div className="text-2xl font-bold text-gray-700">{storedData.bestIQ}</div>
               </div>
             </div>
@@ -172,23 +172,23 @@ function App() {
               onClick={resetGame}
               className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
             >
-              Choose Another Level
+              Pilih Level Lain
             </button>
             <button
               onClick={() => startLevel(gameState.currentLevel!)}
               className="w-full bg-gray-200 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-300 transition-colors font-medium flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4" />
-              Retry Level
+              Ulangi Level
             </button>
             <a
-              href="https://github.com/iq-misc/rpm-iq-exam"
+              href="https://github.com/Gunanto/tes-iq"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full bg-gray-800 text-white py-3 px-4 rounded-lg hover:bg-gray-900 transition-colors font-medium flex items-center justify-center gap-2"
             >
               <Github className="w-4 h-4" />
-              View on GitHub
+              Lihat di GitHub
             </a>
           </div>
         </div>
@@ -203,19 +203,19 @@ function App() {
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-4">
               <Brain className="w-12 h-12 text-blue-600" />
-              <h1 className="text-4xl font-bold text-gray-800">Raven's Progressive Matrices</h1>
+              <h1 className="text-4xl font-bold text-gray-800">Matriks Progresif Raven</h1>
             </div>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-4">
-              Test your pattern recognition and logical reasoning skills with these classic intelligence puzzles.
+              Uji kemampuan Anda mengenali pola dan berpikir logis lewat soal-soal kecerdasan klasik ini.
             </p>
             <a
-              href="https://github.com/iq-misc/rpm-iq-exam"
+              href="https://github.com/Gunanto/tes-iq"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors text-sm"
             >
               <Github className="w-4 h-4" />
-              View on GitHub
+              Lihat di GitHub
             </a>
           </div>
           
@@ -242,15 +242,15 @@ function App() {
           </div>
           
           <div className="flex items-center gap-4 text-gray-600">
-            <span>Progress: {gameState.currentPuzzle + 1}/{gameState.totalPuzzles}</span>
-            <span>Score: {gameState.score}</span>
-            <span>Accuracy: {gameState.score > 0 ? Math.round((gameState.score / (gameState.currentPuzzle || 1)) * 100) : 0}%</span>
+            <span>Progres: {gameState.currentPuzzle + 1}/{gameState.totalPuzzles}</span>
+            <span>Skor: {gameState.score}</span>
+            <span>Akurasi: {gameState.score > 0 ? Math.round((gameState.score / (gameState.currentPuzzle || 1)) * 100) : 0}%</span>
             <a
-              href="https://github.com/iq-misc/rpm-iq-exam"
+              href="https://github.com/Gunanto/tes-iq"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-500 hover:text-gray-700 transition-colors"
-              title="View on GitHub"
+              title="Lihat di GitHub"
             >
               <Github className="w-5 h-5" />
             </a>
