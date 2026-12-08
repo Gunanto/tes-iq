@@ -58,8 +58,8 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
 
   if (error) {
     return (
-      <div className="max-w-xl mx-auto bg-white rounded-xl shadow-md p-6 text-center">
-        <p className="text-red-600">{error}</p>
+      <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 text-center">
+        <p className="text-red-600 dark:text-red-400">{error}</p>
         <button
           onClick={() => window.location.reload()}
           className="mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
@@ -89,7 +89,7 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
             <div
               key={level.level}
               onClick={() => available && onSelectLevel(level.level)}
-              className={`bg-white rounded-2xl shadow-lg overflow-hidden relative ${
+              className={`bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden relative ${
                 available
                   ? 'hover:shadow-xl transition-all duration-300 cursor-pointer group'
                   : 'opacity-70 cursor-not-allowed'
@@ -117,12 +117,12 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
                       key={i}
                       className={`w-8 h-8 rounded border-2 ${
                         i === 8
-                          ? 'border-dashed border-gray-300 bg-gray-50'
-                          : 'border-gray-200 bg-gray-100'
+                          ? 'border-dashed border-gray-300 dark:border-slate-500 bg-gray-50 dark:bg-slate-700/50'
+                          : 'border-gray-200 dark:border-slate-600 bg-gray-100 dark:bg-slate-700'
                       }`}
                     >
                       {i !== 8 && (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400 rounded-sm"></div>
+                        <div className="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400 dark:from-slate-500 dark:to-slate-600 rounded-sm"></div>
                       )}
                     </div>
                   ))}
@@ -132,13 +132,13 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
                   disabled={!available}
                   className={`w-full py-3 px-4 rounded-lg transition-colors font-medium ${
                     available
-                      ? 'bg-gray-100 group-hover:bg-gray-200 text-gray-700'
-                      : 'bg-gray-100 text-gray-400'
+                      ? 'bg-gray-100 dark:bg-slate-700 group-hover:bg-gray-200 dark:group-hover:bg-slate-600 text-gray-700 dark:text-slate-200'
+                      : 'bg-gray-100 dark:bg-slate-700 text-gray-400 dark:text-slate-500'
                   }`}
                 >
                   {available ? `Mulai Level ${level.level}` : 'Level Ditutup'}
                 </button>
-                <p className="text-xs text-gray-500 text-center mt-2">
+                <p className="text-xs text-gray-500 dark:text-slate-400 text-center mt-2">
                   {available
                     ? `${level.openCount} soal tersedia`
                     : 'Belum ada soal terbuka di level ini'}
@@ -149,35 +149,35 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
         })}
       </div>
 
-      <div className="mt-12 bg-white rounded-xl shadow-md p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Cara Bermain</h3>
-        <div className="grid md:grid-cols-3 gap-6 text-sm text-gray-600">
+      <div className="mt-12 bg-white dark:bg-slate-800 rounded-xl shadow-md p-6">
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-4">Cara Bermain</h3>
+        <div className="grid md:grid-cols-3 gap-6 text-sm text-gray-600 dark:text-slate-300">
           <div className="flex items-start gap-3">
-            <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-blue-600 font-bold text-xs">1</span>
+            <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="text-blue-600 dark:text-blue-400 font-bold text-xs">1</span>
             </div>
             <div>
-              <p className="font-medium text-gray-700 mb-1">Amati Polanya</p>
+              <p className="font-medium text-gray-700 dark:text-slate-200 mb-1">Amati Polanya</p>
               <p>Perhatikan grid 3×3 dan temukan pola atau aturan pada baris dan kolomnya.</p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-blue-600 font-bold text-xs">2</span>
+            <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="text-blue-600 dark:text-blue-400 font-bold text-xs">2</span>
             </div>
             <div>
-              <p className="font-medium text-gray-700 mb-1">Temukan Potongan yang Hilang</p>
+              <p className="font-medium text-gray-700 dark:text-slate-200 mb-1">Temukan Potongan yang Hilang</p>
               <p>Tentukan apa yang seharusnya mengisi kotak kosong di kanan bawah untuk melengkapi pola.</p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <span className="text-blue-600 font-bold text-xs">3</span>
+            <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="text-blue-600 dark:text-blue-400 font-bold text-xs">3</span>
             </div>
             <div>
-              <p className="font-medium text-gray-700 mb-1">Pilih Jawaban Anda</p>
+              <p className="font-medium text-gray-700 dark:text-slate-200 mb-1">Pilih Jawaban Anda</p>
               <p>Pilih jawaban yang benar dari pilihan yang tersedia di bawah matriks.</p>
             </div>
           </div>

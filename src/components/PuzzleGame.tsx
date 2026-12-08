@@ -10,6 +10,11 @@ interface PuzzleGameProps {
   questions: ServerQuestion[];
   onFinish: (result: HasilTes) => void;
   onError: (message: string) => void;
+  /** Soal pertama yang ditampilkan saat melanjutkan tes setelah refresh
+   *  (indeks soal pertama yang belum dijawab). Default 0. */
+  initialIndex?: number;
+  /** Skor sejauh ini saat melanjutkan tes setelah refresh. Default 0. */
+  initialScore?: number;
 }
 
 const PuzzleGame: React.FC<PuzzleGameProps> = ({
@@ -18,12 +23,14 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
   questions,
   onFinish,
   onError,
+  initialIndex = 0,
+  initialScore = 0,
 }) => {
-  const [puzzleIndex, setPuzzleIndex] = useState(0);
+  const [puzzleIndex, setPuzzleIndex] = useState(initialIndex);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(initialScore);
   const [startTime, setStartTime] = useState<number>(Date.now());
   const [answerTime, setAnswerTime] = useState(0);
   const [finishing, setFinishing] = useState(false);
@@ -81,7 +88,7 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 justify-between mb-6 text-sm sm:text-base text-gray-600">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 justify-between mb-6 text-sm sm:text-base text-gray-600 dark:text-slate-300">
         <span className="font-medium">Level {level}</span>
         <span>
           Progres: {puzzleIndex + 1}/{totalPuzzles}
@@ -89,12 +96,14 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
         <span>Skor: {score}</span>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
-        <h2 className="text-xl font-semibold text-gray-800 mb-6 text-center">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 mb-8">
+        <h2 className="text-xl font-semibold text-gray-800 dark:text-slate-100 mb-6 text-center">
           Apa kelanjutan polanya?
         </h2>
 
-        {/* Matrix Display */}
+        {/* Matrix Display — sel SENGAJA tetap terang di mode gelap:
+            bentuk hitam/abu-abu dari PatternDisplay harus kontras
+            dengan latar sel, jadi sel tidak ikut gelap. */}
         <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
           {puzzle.matrix.flat().map((pattern, index) => (
             <div
@@ -112,9 +121,10 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
         </div>
       </div>
 
-      {/* Answer Options */}
-      <div className="bg-white rounded-2xl shadow-xl p-8">
-        <h3 className="text-lg font-semibold text-gray-800 mb-6 text-center">
+      {/* Answer Options — tombol opsi juga SENGAJA tetap terang di mode
+          gelap, dengan alasan yang sama: bentuk di dalamnya harus terbaca. */}
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8">
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-6 text-center">
           Pilih jawaban yang benar:
         </h3>
 
@@ -156,7 +166,9 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
           <div className="mt-6 text-center space-y-3">
             <div
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${
-                isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                isCorrect
+                  ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
+                  : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
               }`}
             >
               {isCorrect ? (
@@ -173,7 +185,7 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
             </div>
 
             <div className="flex items-center justify-center gap-4 text-sm">
-              <div className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-700 rounded-full">
+              <div className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200 rounded-full">
                 <Clock className="w-4 h-4" />
                 <span className="font-medium">{answerTime} dtk</span>
               </div>
@@ -182,7 +194,7 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({
         )}
 
         {finishing && (
-          <p className="text-center text-gray-500 mt-6">Menghitung hasil Anda...</p>
+          <p className="text-center text-gray-500 dark:text-slate-400 mt-6">Menghitung hasil Anda...</p>
         )}
       </div>
     </div>

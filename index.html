@@ -41,6 +41,18 @@
     <meta name="theme-color" content="#2563eb" />
     <meta name="msapplication-TileColor" content="#2563eb" />
     <meta name="msapplication-TileImage" content="/icon.svg" />
+
+    <!-- Mode gelap/terang: terapkan pilihan tersimpan (atau preferensi
+         sistem bila belum ada) SEBELUM React dimuat, supaya halaman tidak
+         sempat berkedip terang saat pertama dibuka dalam mode gelap. -->
+    <script>
+      try {
+        var t = localStorage.getItem('tes-iq-theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     
     <!-- Additional SEO -->
     <meta name="application-name" content="Tes IQ" />

@@ -14,13 +14,15 @@ interface QuestionPreviewProps {
 const QuestionPreview: React.FC<QuestionPreviewProps> = ({ question }) => {
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-        <div className="flex items-center justify-between mb-4 text-sm text-gray-600">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-6 mb-6">
+        <div className="flex items-center justify-between mb-4 text-sm text-gray-600 dark:text-slate-400">
           <span>
             Level {question.level} — {question.templateName}
           </span>
           <span className="font-mono text-xs">{question.template}</span>
         </div>
+        {/* Sel matriks SENGAJA tetap terang di mode gelap — bentuk hitam
+            dari PatternDisplay harus kontras dengan latar sel. */}
         <div className="grid grid-cols-3 gap-3 max-w-sm mx-auto">
           {question.matrix.flat().map((pattern, index) => (
             <div
@@ -38,8 +40,8 @@ const QuestionPreview: React.FC<QuestionPreviewProps> = ({ question }) => {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-xl p-6">
-        <h3 className="text-sm font-semibold text-gray-800 mb-4 text-center">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-6">
+        <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-100 mb-4 text-center">
           Pilihan jawaban:
         </h3>
         <div className="grid grid-cols-3 gap-3 max-w-sm mx-auto">

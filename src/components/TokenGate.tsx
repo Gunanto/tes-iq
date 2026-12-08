@@ -42,13 +42,13 @@ const TokenGate: React.FC<TokenGateProps> = ({ onVerified }) => {
 
   return (
     <div className="max-w-sm mx-auto px-4">
-      <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-6 sm:p-8">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <KeyRound className="w-7 h-7 text-blue-600" />
+          <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <KeyRound className="w-7 h-7 text-blue-600 dark:text-blue-400" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800">Masukkan Token Tes</h2>
-          <p className="text-gray-600 mt-2 text-sm">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">Masukkan Token Tes</h2>
+          <p className="text-gray-600 dark:text-slate-300 mt-2 text-sm">
             Masukkan token 6 karakter yang dibagikan admin untuk mengikuti tes ini.
           </p>
         </div>
@@ -61,10 +61,10 @@ const TokenGate: React.FC<TokenGateProps> = ({ onVerified }) => {
             }
             placeholder="Contoh: A1B2C3"
             autoComplete="off"
-            className="w-full border border-gray-300 rounded-lg px-4 py-3 text-center text-xl sm:text-2xl font-mono tracking-[0.15em] sm:tracking-[0.3em] uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-4 py-3 text-center text-xl sm:text-2xl font-mono tracking-[0.15em] sm:tracking-[0.3em] uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-800 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400"
           />
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+            <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
               {error}
             </p>
           )}

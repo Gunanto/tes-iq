@@ -188,6 +188,24 @@ app.post('/api/attempts', async (c) => {
   if (!nama || !instansi || !kecamatan || !kabupaten || !provinsi) {
     return c.json({ error: 'Semua kolom identitas wajib diisi.' }, 400);
   }
+
+  // Panjang minimal 3 HURUF untuk nama dan wilayah — dihitung HANYA dari
+  // hurufnya (Unicode \p{L}); spasi, angka, dan tanda baca tidak dihitung.
+  // Jadi "A A" (2 huruf) dan "123" (0 huruf) ditolak, sementara "A B C"
+  // (3 huruf), "Abi", dan "Ibu"/"Kao" diterima. Instansi tetap hanya
+  // wajib diisi, tanpa batas minimal baru.
+  const countLetters = (s: string): number => (s.match(/\p{L}/gu) ?? []).length;
+  const minTiga: [string, string][] = [
+    ['Nama', nama],
+    ['Kecamatan', kecamatan],
+    ['Kabupaten', kabupaten],
+    ['Provinsi', provinsi],
+  ];
+  for (const [label, value] of minTiga) {
+    if (countLetters(value) < 3) {
+      return c.json({ error: `${label} minimal 3 huruf.` }, 400);
+    }
+  }
   if (!isValidStatus(status)) {
     return c.json({ error: 'Status tidak valid.' }, 400);
   }
@@ -328,6 +346,54 @@ app.post('/api/attempts/:id/finish', async (c) => {
   );
 
   return c.json({ score, totalQuestions, iq, klasifikasi, persentil });
+});
+
+/** State attempt — dipakai client untuk melanjutkan tes setelah refresh.
+ *  Mengembalikan soal yang sama (TANPA correctAnswer), jawaban sejauh ini,
+ *  dan hasil akhir bila sudah selesai. Attempt yang tidak ada -> 404. */
+app.get('/api/attempts/:id/state', async (c) => {
+  const attemptId = parseInt(c.req.param('id'), 10);
+  if (!Number.isInteger(attemptId)) return c.json({ error: 'Attempt tidak valid.' }, 400);
+
+  const attempt = await db.get<AttemptRow>('SELECT * FROM attempts WHERE id = ?', [attemptId]);
+  if (!attempt) return c.json({ error: 'Attempt tidak ditemukan.' }, 404);
+
+  const questionIds: number[] = JSON.parse(attempt.questionIds);
+  const answers: { questionId: number; chosenIndex: number; correct: boolean; timeSpent: number }[] =
+    JSON.parse(attempt.answers ?? '[]');
+
+  // Ambil soal-soal attempt ini dalam urutan yang sama seperti saat dibuat.
+  let questions: PublicQuestion[] = [];
+  if (questionIds.length > 0) {
+    const placeholders = questionIds.map(() => '?').join(',');
+    const rows = await db.all<QuestionRow>(
+      `SELECT * FROM questions WHERE id IN (${placeholders})`,
+      questionIds,
+    );
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    questions = questionIds
+      .map((id) => byId.get(id))
+      .filter((r): r is QuestionRow => r !== undefined)
+      .map(toPublicQuestion);
+  }
+
+  const finished = attempt.finishedAt !== null;
+  return c.json({
+    status: finished ? 'finished' : 'in_progress',
+    attemptId: attempt.id,
+    level: attempt.level as Level,
+    questions,
+    answers,
+    result: finished
+      ? {
+          score: attempt.score ?? 0,
+          totalQuestions: attempt.totalQuestions,
+          iq: attempt.iq ?? 100,
+          klasifikasi: attempt.klasifikasi ?? 'Rata-rata',
+          persentil: attempt.persentil ?? 50,
+        }
+      : null,
+  });
 });
 
 // ---------------------------------------------------------------------------

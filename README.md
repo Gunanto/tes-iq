@@ -31,14 +31,19 @@ Tes IQ adalah aplikasi web berbasis tes Matriks Progresif Raven. Aplikasi ini me
 - **Tampilan Modern**: Antarmuka yang intuitif dan menarik
 - **Panel Admin**: CRUD soal, manajemen hasil, ekspor CSV, token peserta, dan akun admin (username + password)
 - **Anti-Intip Kunci Jawaban**: Kunci jawaban hanya ada di server — peserta tidak bisa melihatnya lewat browser
+- **Mode Gelap/Terang**: Tombol bulan/matahari di semua halaman; pilihan tersimpan di browser dan mengikuti preferensi sistem bila belum pernah dipilih
+- **Lanjut Setelah Refresh**: Refresh saat mengerjakan langsung kembali ke soal terakhir yang belum dijawab; refresh di panel admin tetap di panel dan tetap login (selama tab tidak ditutup)
+- **Footer & Versi**: Footer di semua halaman dengan nomor versi aplikasi (saat ini 1.0.0, lihat bagian "Versi")
 
 ### Alur Peserta (tanpa login, wajib token)
 
 1. Masukkan **token peserta** 6 karakter yang dibagikan admin (diverifikasi ke server)
-2. Isi identitas: nama, status (Murid/Mahasiswa/Guru/Dosen/Umum), instansi, kecamatan, kabupaten, provinsi
+2. Isi identitas: nama, status (Murid/Mahasiswa/Guru/Dosen/Umum), instansi, kecamatan, kabupaten, provinsi — nama, kecamatan, kabupaten, dan provinsi minimal 3 huruf (hanya huruf yang dihitung; spasi, angka, dan tanda baca tidak dihitung, jadi "A A" ditolak); instansi wajib diisi. Isian yang terlalu pendek ditolak dengan pesan di bawah kolom yang salah, dan server juga menolaknya (400).
 3. Pilih level (Pemula, Menengah, Lanjutan, Neraka, Khayangan, AI) — level tanpa soal terbuka tampil "Tutup"
 4. Kerjakan soal dari server — tiap jawaban langsung dinilai di server, hanya Benar/Salah yang ditampilkan
 5. Lihat hasil akhir: skor, IQ, klasifikasi, dan persentil
+
+**Perilaku saat refresh:** bila browser di-refresh di tengah tes, peserta langsung kembali ke soal terakhir yang belum dijawab — tanpa mengulang input token dan data diri. Bila refresh terjadi setelah tes selesai, halaman hasil ditampilkan kembali. Menutup tab mengakhiri tes yang sedang berjalan (harus mulai dari awal lagi).
 
 ### Alur Admin (login username + password)
 
@@ -46,6 +51,8 @@ Tes IQ adalah aplikasi web berbasis tes Matriks Progresif Raven. Aplikasi ini me
 2. Kelola soal: tambah (pilih level + template), edit (ganti level/template — soal dibuat ulang), hapus, buka/tutup, buat ulang, pratinjau
 3. Kelola hasil: cari/filter (nama/status/level), hapus, ekspor CSV
 4. Pengaturan: lihat dan rotasi **token peserta**, ganti password, ubah username
+
+**Perilaku saat refresh:** bila browser di-refresh saat sedang di panel admin, admin tetap di panel dan tetap login — termasuk tab terakhir yang dibuka (Soal/Hasil/Pengaturan). Menutup tab tetap mengakhiri sesi, jadi harus login lagi.
 
 ## Arsitektur Singkat
 
@@ -188,6 +195,20 @@ sudo systemctl restart tes-iq
 
 Periksa service: `sudo systemctl status tes-iq`, dan cek API: `curl https://tes-iq.pakgun.web.id/api/health` (harus `{"ok":true,"mode":"mysql"}`).
 
+## Versi
+
+Versi aplikasi saat ini: **1.0.0** (versi ber-version pertama, 2026-12-08 — berisi refresh tetap di admin, tes peserta lanjut dari soal terakhir, mode gelap/terang, dan footer).
+
+Satu sumber kebenaran untuk nomor versi adalah field `"version"` di `package.json`. Nilai itu disuntikkan ke bundle oleh Vite (lihat `vite.config.ts` dan `src/version.ts`) dan ditampilkan di footer semua halaman — jadi footer dan `package.json` selalu sama.
+
+Aturan bump (semantic versioning) — setiap commit yang mengubah aplikasi **wajib** menaikkan nomor versi, dan cara bump-nya hanya satu: ubah field `"version"` di `package.json`:
+
+| Perubahan | Bump | Contoh |
+| --------- | ---- | ------ |
+| Perbaikan / bug | patch | 1.0.0 → 1.0.1 |
+| Fitur baru (kompatibel) | minor | 1.0.0 → 1.1.0 |
+| Perubahan besar yang tidak kompatibel | major | 1.0.0 → 2.0.0 |
+
 ## Endpoint API (Ringkasan)
 
 ### Peserta (tanpa login, wajib token)
@@ -197,9 +218,10 @@ Periksa service: `sudo systemctl status tes-iq`, dan cek API: `curl https://tes-
 | GET | `/api/health` | Cek server + mode database |
 | GET | `/api/levels` | Daftar level + jumlah soal terbuka |
 | POST | `/api/token/verify` | Verifikasi token peserta `{ token }` → `{ valid }` |
-| POST | `/api/attempts` | Buat attempt (wajib `token` peserta yang valid), kembalikan soal (tanpa kunci jawaban) |
+| POST | `/api/attempts` | Buat attempt (wajib `token` peserta yang valid), kembalikan soal (tanpa kunci jawaban). Nama/kecamatan/kabupaten/provinsi minimal 3 huruf (hanya huruf yang dihitung), bila tidak → 400 |
 | POST | `/api/attempts/:id/answer` | Kirim jawaban, kembaliannya hanya `{ correct }` |
 | POST | `/api/attempts/:id/finish` | Selesaikan tes, hitung skor/IQ/klasifikasi/persentil |
+| GET | `/api/attempts/:id/state` | State attempt untuk lanjut setelah refresh: soal yang sama (tanpa kunci jawaban), jawaban sejauh ini, dan hasil akhir bila sudah selesai |
 
 ### Admin (wajib header `Authorization: Bearer <sesi>`)
 

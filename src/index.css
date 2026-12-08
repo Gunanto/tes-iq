@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Mode gelap: kontrol bawaan browser (scrollbar, dropdown select, dll.)
+   ikut gelap agar tidak ada elemen putih yang menyilaukan. */
+html.dark {
+  color-scheme: dark;
+}

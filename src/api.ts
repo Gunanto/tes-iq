@@ -70,6 +70,108 @@ export async function finishAttempt(attemptId: number): Promise<HasilTes> {
   return request(`/api/attempts/${attemptId}/finish`, { method: 'POST' });
 }
 
+export interface AttemptState {
+  status: 'in_progress' | 'finished';
+  attemptId: number;
+  level: Level;
+  questions: ServerQuestion[];
+  answers: { questionId: number; chosenIndex: number; correct: boolean; timeSpent: number }[];
+  result: HasilTes | null;
+}
+
+/** Ambil state attempt — dipakai untuk melanjutkan tes setelah refresh.
+ *  Soal dikembalikan TANPA kunci jawaban, sama seperti saat attempt dibuat. */
+export async function fetchAttemptState(attemptId: number): Promise<AttemptState> {
+  return request(`/api/attempts/${attemptId}/state`);
+}
+
+// ---------------------------------------------------------------------------
+// Attempt peserta yang sedang berjalan — disimpan di sessionStorage agar
+// tes bisa dilanjutkan dari soal terakhir setelah refresh. Hilang saat tab
+// ditutup (sama seperti sesi admin). Dihapus saat tes selesai, saat peserta
+// menekan "Tes Baru"/kembali pilih level, dan ditimpa saat attempt baru dibuat.
+// ---------------------------------------------------------------------------
+
+const ATTEMPT_KEY = 'tes-iq-attempt';
+
+export function getActiveAttemptId(): number | null {
+  try {
+    const raw = sessionStorage.getItem(ATTEMPT_KEY);
+    const id = raw ? parseInt(raw, 10) : NaN;
+    return Number.isInteger(id) && id > 0 ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveActiveAttemptId(id: number): void {
+  try {
+    sessionStorage.setItem(ATTEMPT_KEY, String(id));
+  } catch {
+    // Penyimpanan tidak tersedia — tes tetap jalan, hanya tidak bisa dilanjutkan.
+  }
+}
+
+export function clearActiveAttemptId(): void {
+  try {
+    sessionStorage.removeItem(ATTEMPT_KEY);
+  } catch {
+    // Abaikan.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Hasil tes yang baru selesai — disimpan di sessionStorage agar halaman
+// hasil tampil kembali bila browser di-refresh setelah finish. Dipisah dari
+// attempt aktif (yang dihapus saat finish) supaya resume basi tidak
+// membajak tes berikutnya. Dihapus saat peserta menekan "Tes Baru" /
+// "Pilih Level Lain", dan saat attempt baru dibuat.
+// ---------------------------------------------------------------------------
+
+const RESULT_KEY = 'tes-iq-result';
+
+export interface SavedResult {
+  level: Level;
+  result: HasilTes;
+}
+
+export function saveResult(level: Level, result: HasilTes): void {
+  try {
+    sessionStorage.setItem(RESULT_KEY, JSON.stringify({ level, result }));
+  } catch {
+    // Penyimpanan tidak tersedia — hasil tetap tampil, hanya tidak pulih.
+  }
+}
+
+export function getSavedResult(): SavedResult | null {
+  try {
+    const raw = sessionStorage.getItem(RESULT_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as { level?: unknown; result?: HasilTes };
+    if (
+      typeof data.level !== 'number' ||
+      data.level < 1 ||
+      data.level > 6 ||
+      !data.result ||
+      typeof data.result.score !== 'number' ||
+      typeof data.result.iq !== 'number'
+    ) {
+      return null;
+    }
+    return { level: data.level as Level, result: data.result };
+  } catch {
+    return null;
+  }
+}
+
+export function clearSavedResult(): void {
+  try {
+    sessionStorage.removeItem(RESULT_KEY);
+  } catch {
+    // Abaikan.
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Admin — session disimpan di sessionStorage (hilang saat tab ditutup).
 // ---------------------------------------------------------------------------

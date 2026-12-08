@@ -63,11 +63,11 @@ const LEVEL_OPTIONS: { value: Level; label: string }[] = [
 const STATUS_PESERTA = ['Murid', 'Mahasiswa', 'Guru', 'Dosen', 'Umum'];
 
 const inputClass =
-  'w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white';
+  'w-full border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2.5 text-sm text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-700';
 
 const tabClass = (active: boolean) =>
   `flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-    active ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+    active ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-200 hover:bg-gray-200 dark:hover:bg-slate-600'
   }`;
 
 const AdminPanel: React.FC = () => {
@@ -78,7 +78,25 @@ const AdminPanel: React.FC = () => {
   const [loginNotice, setLoginNotice] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
-  const [tab, setTab] = useState<Tab>('soal');
+// Tab admin terakhir disimpan di sessionStorage — refresh di panel admin
+// kembali ke tab yang sama (Soal/Hasil/Pengaturan). Logout mengembalikannya
+// ke tab Soal lewat handleLogout.
+const TAB_KEY = 'tes-iq-admin-tab';
+const [tab, setTab] = useState<Tab>(() => {
+  try {
+    const t = sessionStorage.getItem(TAB_KEY);
+    return t === 'hasil' || t === 'pengaturan' ? t : 'soal';
+  } catch {
+    return 'soal';
+  }
+});
+useEffect(() => {
+  try {
+    sessionStorage.setItem(TAB_KEY, tab);
+  } catch {
+    // Abaikan.
+  }
+}, [tab]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -396,13 +414,13 @@ const AdminPanel: React.FC = () => {
   if (!loggedIn) {
     return (
       <div className="max-w-sm mx-auto px-4">
-        <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-6 sm:p-8">
           <div className="text-center mb-6">
-            <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Lock className="w-7 h-7 text-blue-600" />
+            <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Lock className="w-7 h-7 text-blue-600 dark:text-blue-400" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">Masuk Admin</h2>
-            <p className="text-gray-600 mt-2 text-sm">
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">Masuk Admin</h2>
+            <p className="text-gray-600 dark:text-slate-400 mt-2 text-sm">
               Masukkan username dan password admin untuk membuka panel admin.
             </p>
           </div>
@@ -410,7 +428,7 @@ const AdminPanel: React.FC = () => {
             <div>
               <label
                 htmlFor="admin-username"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1"
               >
                 Username
               </label>
@@ -421,13 +439,13 @@ const AdminPanel: React.FC = () => {
                 onChange={(e) => setLoginUsername(e.target.value)}
                 placeholder="Username admin"
                 autoComplete="username"
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-800 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400"
               />
             </div>
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1"
               >
                 Password
               </label>
@@ -438,16 +456,16 @@ const AdminPanel: React.FC = () => {
                 onChange={(e) => setLoginPassword(e.target.value)}
                 placeholder="Password admin"
                 autoComplete="current-password"
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full border border-gray-300 dark:border-slate-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-800 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400"
               />
             </div>
             {loginNotice && (
-              <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+              <p className="text-sm text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg px-4 py-3">
                 {loginNotice}
               </p>
             )}
             {loginError && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
                 {loginError}
               </p>
             )}
@@ -468,13 +486,13 @@ const AdminPanel: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <ShieldCheck className="w-7 h-7 text-blue-600" />
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2">
+          <ShieldCheck className="w-7 h-7 text-blue-600 dark:text-blue-400" />
           Panel Admin
         </h2>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300 py-2 px-4 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors text-sm font-medium"
         >
           <LogOut className="w-4 h-4" />
           Keluar
@@ -482,33 +500,33 @@ const AdminPanel: React.FC = () => {
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-4">
+        <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3 mb-4">
           {error}
         </p>
       )}
       {notice && (
-        <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-3 mb-4">
+        <p className="text-sm text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg px-4 py-3 mb-4">
           {notice}
         </p>
       )}
 
       {stats && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-md p-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">{stats.totalQuestions}</div>
-            <div className="text-xs sm:text-sm text-gray-600">Total Soal</div>
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 text-center">
+            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalQuestions}</div>
+            <div className="text-xs sm:text-sm text-gray-600 dark:text-slate-400">Total Soal</div>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-4 text-center">
-            <div className="text-2xl font-bold text-green-600">{stats.openQuestions}</div>
-            <div className="text-xs sm:text-sm text-gray-600">Soal Terbuka</div>
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 text-center">
+            <div className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.openQuestions}</div>
+            <div className="text-xs sm:text-sm text-gray-600 dark:text-slate-400">Soal Terbuka</div>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-4 text-center">
-            <div className="text-2xl font-bold text-purple-600">{stats.totalAttempts}</div>
-            <div className="text-xs sm:text-sm text-gray-600">Total Peserta</div>
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 text-center">
+            <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.totalAttempts}</div>
+            <div className="text-xs sm:text-sm text-gray-600 dark:text-slate-400">Total Peserta</div>
           </div>
-          <div className="bg-white rounded-xl shadow-md p-4 text-center">
-            <div className="text-2xl font-bold text-orange-600">{stats.finishedAttempts}</div>
-            <div className="text-xs sm:text-sm text-gray-600">Tes Selesai</div>
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 text-center">
+            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{stats.finishedAttempts}</div>
+            <div className="text-xs sm:text-sm text-gray-600 dark:text-slate-400">Tes Selesai</div>
           </div>
         </div>
       )}
@@ -533,15 +551,15 @@ const AdminPanel: React.FC = () => {
         <div className="space-y-6">
           <form
             onSubmit={handleAddQuestion}
-            className="bg-white rounded-xl shadow-md p-4 sm:p-6"
+            className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6"
           >
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-blue-600" />
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <Plus className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               Tambah Soal Baru
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Level</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Level</label>
                 <select
                   value={addLevel}
                   onChange={(e) => {
@@ -558,7 +576,7 @@ const AdminPanel: React.FC = () => {
                 </select>
               </div>
               <div className="sm:col-span-1">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Template</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Template</label>
                 <select
                   value={addTemplate}
                   onChange={(e) => setAddTemplate(parseInt(e.target.value, 10))}
@@ -581,20 +599,20 @@ const AdminPanel: React.FC = () => {
                 </button>
               </div>
             </div>
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">
               Soal dibuat dari template yang dipilih — bentuknya diacak, jadi setiap soal
               tampil berbeda walau templatenya sama.
             </p>
           </form>
 
-          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h3 className="text-lg font-semibold text-gray-800">Daftar Soal ({questions.length})</h3>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100">Daftar Soal ({questions.length})</h3>
               <div className="flex flex-wrap gap-2">
                 <select
                   value={qLevel}
                   onChange={(e) => setQLevel(e.target.value)}
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+                  className="border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-800 dark:text-slate-100"
                 >
                   <option value="">Semua Level</option>
                   {LEVEL_OPTIONS.map((o) => (
@@ -606,7 +624,7 @@ const AdminPanel: React.FC = () => {
                 <select
                   value={qOpen}
                   onChange={(e) => setQOpen(e.target.value)}
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+                  className="border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-gray-800 dark:text-slate-100"
                 >
                   <option value="">Semua Status</option>
                   <option value="1">Terbuka</option>
@@ -618,14 +636,14 @@ const AdminPanel: React.FC = () => {
             {editTarget && (
               <form
                 onSubmit={handleEditSave}
-                className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4"
+                className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4"
               >
-                <h4 className="font-semibold text-gray-800 mb-3">
+                <h4 className="font-semibold text-gray-800 dark:text-slate-100 mb-3">
                   Edit Soal #{editTarget.id}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Level</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Level</label>
                     <select
                       value={editLevel}
                       onChange={(e) => {
@@ -642,7 +660,7 @@ const AdminPanel: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Template</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Template</label>
                     <select
                       value={editTemplate}
                       onChange={(e) => setEditTemplate(parseInt(e.target.value, 10))}
@@ -665,13 +683,13 @@ const AdminPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEditTarget(null)}
-                      className="flex-1 bg-gray-200 text-gray-700 py-2.5 px-4 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                      className="flex-1 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-200 py-2.5 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors font-medium"
                     >
                       Batal
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-3">
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">
                   Menyimpan akan membuat instance baru dari template yang dipilih (bentuk
                   diacak ulang).
                 </p>
@@ -679,14 +697,14 @@ const AdminPanel: React.FC = () => {
             )}
 
             {questions.length === 0 ? (
-              <p className="text-gray-500 text-sm py-6 text-center">
+              <p className="text-gray-500 dark:text-slate-400 text-sm py-6 text-center">
                 Belum ada soal yang cocok dengan filter ini.
               </p>
             ) : (
               <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
                 <table className="w-full min-w-[720px] text-sm">
                   <thead>
-                    <tr className="text-left text-gray-600 border-b">
+                    <tr className="text-left text-gray-600 dark:text-slate-400 border-b dark:border-slate-700">
                       <th className="py-2 pr-3 font-medium">ID</th>
                       <th className="py-2 pr-3 font-medium">Level</th>
                       <th className="py-2 pr-3 font-medium">Template</th>
@@ -697,12 +715,12 @@ const AdminPanel: React.FC = () => {
                   </thead>
                   <tbody>
                     {questions.map((q) => (
-                      <tr key={q.id} className="border-b last:border-0">
+                      <tr key={q.id} className="border-b dark:border-slate-700 last:border-0">
                         <td className="py-2.5 pr-3 font-mono">#{q.id}</td>
                         <td className="py-2.5 pr-3">{q.level}</td>
                         <td className="py-2.5 pr-3">
-                          <span className="font-medium text-gray-800">{q.templateName}</span>
-                          <span className="block text-xs text-gray-500 font-mono">
+                          <span className="font-medium text-gray-800 dark:text-slate-100">{q.templateName}</span>
+                          <span className="block text-xs text-gray-500 dark:text-slate-400 font-mono">
                             {q.template}
                           </span>
                         </td>
@@ -710,14 +728,14 @@ const AdminPanel: React.FC = () => {
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                               q.isOpen
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-gray-100 text-gray-600'
+                                ? 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300'
+                                : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300'
                             }`}
                           >
                             {q.isOpen ? 'Terbuka' : 'Ditutup'}
                           </span>
                         </td>
-                        <td className="py-2.5 pr-3 text-gray-500 whitespace-nowrap">
+                        <td className="py-2.5 pr-3 text-gray-500 dark:text-slate-400 whitespace-nowrap">
                           {new Date(q.createdAt).toLocaleDateString('id-ID', {
                             day: 'numeric',
                             month: 'short',
@@ -729,21 +747,21 @@ const AdminPanel: React.FC = () => {
                             <button
                               onClick={() => setPreviewTarget(q)}
                               title="Pratinjau soal"
-                              className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700"
+                              className="p-2 rounded-lg bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => startEdit(q)}
                               title="Edit soal"
-                              className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700"
+                              className="p-2 rounded-lg bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300"
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleRegenerate(q)}
                               title="Buat ulang dari template yang sama"
-                              className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700"
+                              className="p-2 rounded-lg bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-300"
                             >
                               <RefreshCw className="w-4 h-4" />
                             </button>
@@ -752,8 +770,8 @@ const AdminPanel: React.FC = () => {
                               title={q.isOpen ? 'Tutup soal' : 'Buka soal'}
                               className={`px-2.5 py-2 rounded-lg text-xs font-medium ${
                                 q.isOpen
-                                  ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-800'
-                                  : 'bg-green-100 hover:bg-green-200 text-green-800'
+                                  ? 'bg-yellow-100 dark:bg-yellow-900/50 hover:bg-yellow-200 dark:hover:bg-yellow-800/50 text-yellow-800 dark:text-yellow-300'
+                                  : 'bg-green-100 dark:bg-green-900/50 hover:bg-green-200 dark:hover:bg-green-800/50 text-green-800 dark:text-green-300'
                               }`}
                             >
                               {q.isOpen ? 'Tutup' : 'Buka'}
@@ -761,7 +779,7 @@ const AdminPanel: React.FC = () => {
                             <button
                               onClick={() => handleDeleteQuestion(q)}
                               title="Hapus soal"
-                              className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700"
+                              className="p-2 rounded-lg bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800/50 text-red-700 dark:text-red-300"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -773,7 +791,7 @@ const AdminPanel: React.FC = () => {
                 </table>
               </div>
             )}
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">
               Soal yang ditutup tidak akan pernah diberikan kepada peserta.
             </p>
           </div>
@@ -782,9 +800,9 @@ const AdminPanel: React.FC = () => {
 
       {/* ============================ TAB HASIL ============================ */}
       {tab === 'hasil' && (
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100">
               Hasil Tes ({attempts.length})
             </h3>
             <button
@@ -798,7 +816,7 @@ const AdminPanel: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
             <div className="relative sm:col-span-1">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-gray-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
@@ -834,14 +852,14 @@ const AdminPanel: React.FC = () => {
           </div>
 
           {attempts.length === 0 ? (
-            <p className="text-gray-500 text-sm py-6 text-center">
+            <p className="text-gray-500 dark:text-slate-400 text-sm py-6 text-center">
               Belum ada hasil tes yang cocok.
             </p>
           ) : (
             <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
               <table className="w-full min-w-[860px] text-sm">
                 <thead>
-                  <tr className="text-left text-gray-600 border-b">
+                  <tr className="text-left text-gray-600 dark:text-slate-400 border-b dark:border-slate-700">
                     <th className="py-2 pr-3 font-medium">Nama</th>
                     <th className="py-2 pr-3 font-medium">Status</th>
                     <th className="py-2 pr-3 font-medium">Instansi / Wilayah</th>
@@ -855,12 +873,12 @@ const AdminPanel: React.FC = () => {
                 </thead>
                 <tbody>
                   {attempts.map((a) => (
-                    <tr key={a.id} className="border-b last:border-0">
-                      <td className="py-2.5 pr-3 font-medium text-gray-800">{a.nama}</td>
+                    <tr key={a.id} className="border-b dark:border-slate-700 last:border-0">
+                      <td className="py-2.5 pr-3 font-medium text-gray-800 dark:text-slate-100">{a.nama}</td>
                       <td className="py-2.5 pr-3">{a.status}</td>
                       <td className="py-2.5 pr-3">
                         <span className="block">{a.instansi}</span>
-                        <span className="block text-xs text-gray-500">
+                        <span className="block text-xs text-gray-500 dark:text-slate-400">
                           {a.kecamatan}, {a.kabupaten}, {a.provinsi}
                         </span>
                       </td>
@@ -868,11 +886,11 @@ const AdminPanel: React.FC = () => {
                       <td className="py-2.5 pr-3">
                         {a.score !== null ? `${a.score}/${a.totalQuestions}` : '—'}
                       </td>
-                      <td className="py-2.5 pr-3 font-semibold text-blue-600">
+                      <td className="py-2.5 pr-3 font-semibold text-blue-600 dark:text-blue-400">
                         {a.iq !== null ? a.iq : '—'}
                       </td>
                       <td className="py-2.5 pr-3">{a.klasifikasi ?? 'Belum selesai'}</td>
-                      <td className="py-2.5 pr-3 text-gray-500 whitespace-nowrap">
+                      <td className="py-2.5 pr-3 text-gray-500 dark:text-slate-400 whitespace-nowrap">
                         {new Date(a.startedAt).toLocaleDateString('id-ID', {
                           day: 'numeric',
                           month: 'short',
@@ -883,7 +901,7 @@ const AdminPanel: React.FC = () => {
                         <button
                           onClick={() => handleDeleteAttempt(a)}
                           title="Hapus hasil"
-                          className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700"
+                          className="p-2 rounded-lg bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800/50 text-red-700 dark:text-red-300"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -900,19 +918,19 @@ const AdminPanel: React.FC = () => {
       {/* ========================= TAB PENGATURAN ========================= */}
       {tab === 'pengaturan' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-blue-600" />
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <KeyRound className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               Token Peserta
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-600 dark:text-slate-400 mb-4">
               Token ini diinput peserta di halaman masuk sebelum mengisi data diri. Token
               selalu terlihat di sini — bagikan token ini kepada peserta yang boleh
               mengerjakan tes.
             </p>
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 sm:p-6 text-center mb-4">
-              <div className="text-xs text-gray-500 mb-1">Token peserta saat ini</div>
-              <div className="text-3xl sm:text-4xl font-mono font-bold tracking-[0.3em] text-gray-800 break-all">
+            <div className="bg-gray-50 dark:bg-slate-700/50 border border-gray-200 dark:border-slate-600 rounded-xl p-4 sm:p-6 text-center mb-4">
+              <div className="text-xs text-gray-500 dark:text-slate-400 mb-1">Token peserta saat ini</div>
+              <div className="text-3xl sm:text-4xl font-mono font-bold tracking-[0.3em] text-gray-800 dark:text-slate-100 break-all">
                 {currentToken || '...'}
               </div>
             </div>
@@ -923,20 +941,20 @@ const AdminPanel: React.FC = () => {
             >
               {rotating ? 'Memutar...' : 'Rotasi Token'}
             </button>
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">
               Rotasi membuat token baru — token lama langsung tidak berlaku untuk peserta.
               Sesi admin Anda tetap berlaku dan tidak terpengaruh.
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <Lock className="w-5 h-5 text-blue-600" />
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <Lock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               Ganti Password
             </h3>
             <form onSubmit={handleChangePassword} className="space-y-3 max-w-md">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
                   Password Lama
                 </label>
                 <input
@@ -948,7 +966,7 @@ const AdminPanel: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
                   Password Baru (minimal 8 karakter)
                 </label>
                 <input
@@ -960,7 +978,7 @@ const AdminPanel: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
                   Konfirmasi Password Baru
                 </label>
                 <input
@@ -979,20 +997,20 @@ const AdminPanel: React.FC = () => {
                 {changingPassword ? 'Menyimpan...' : 'Ganti Password'}
               </button>
             </form>
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">
               Setelah ganti password, semua sesi admin diputus dan Anda harus login lagi
               dengan password baru.
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <Pencil className="w-5 h-5 text-blue-600" />
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <Pencil className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               Ubah Username
             </h3>
             <form onSubmit={handleChangeUsername} className="space-y-3 max-w-md">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
                   Username Baru (3–64 karakter, tanpa spasi)
                 </label>
                 <input
@@ -1004,7 +1022,7 @@ const AdminPanel: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">
                   Password Saat Ini
                 </label>
                 <input
@@ -1023,16 +1041,16 @@ const AdminPanel: React.FC = () => {
                 {changingUsername ? 'Menyimpan...' : 'Ubah Username'}
               </button>
             </form>
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">
               Username saat ini:{' '}
               <span className="font-mono font-medium">{getAdminUsername() ?? '—'}</span>.
               Sesi Anda tetap berlaku setelah username diubah.
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">Tentang Sesi</h3>
-            <p className="text-sm text-gray-600">
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-2">Tentang Sesi</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">
               Sesi admin berlaku 24 jam dan tersimpan di tab browser ini saja. Menutup tab
               akan mengakhiri sesi — Anda perlu login lagi dengan username dan password
               admin.
@@ -1044,19 +1062,19 @@ const AdminPanel: React.FC = () => {
       {/* Modal pratinjau soal */}
       {previewTarget && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-start sm:items-center justify-center overflow-y-auto p-4">
-          <div className="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-2xl my-4 sm:my-8 p-4 sm:p-6 relative">
+          <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl my-4 sm:my-8 p-4 sm:p-6 relative">
             <button
               onClick={() => setPreviewTarget(null)}
               title="Tutup pratinjau"
-              className="absolute top-3 right-3 p-2 rounded-lg bg-white shadow hover:bg-gray-100 text-gray-700 z-10"
+              className="absolute top-3 right-3 p-2 rounded-lg bg-white dark:bg-slate-700 shadow hover:bg-gray-100 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 z-10"
             >
               <X className="w-5 h-5" />
             </button>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 pr-10">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100 mb-4 pr-10">
               Pratinjau Soal #{previewTarget.id}
             </h3>
             <QuestionPreview question={previewTarget} />
-            <p className="text-xs text-gray-500 text-center mt-4">
+            <p className="text-xs text-gray-500 dark:text-slate-400 text-center mt-4">
               Pratinjau ini hanya terlihat oleh admin — peserta tidak pernah melihat kunci
               jawaban.
             </p>
