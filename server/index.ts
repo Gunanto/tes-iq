@@ -93,7 +93,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function isValidLevel(v: unknown): v is Level {
-  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 6;
+  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 7;
 }
 
 function isValidStatus(v: unknown): v is (typeof STATUS_PESERTA)[number] {
@@ -157,7 +157,7 @@ app.get('/api/levels', async (c) => {
     'SELECT level, COUNT(*) AS n FROM questions WHERE isOpen = 1 GROUP BY level',
   );
   const counts = new Map(rows.map((r) => [r.level, r.n]));
-  const levels = ([1, 2, 3, 4, 5, 6] as Level[]).map((level) => {
+  const levels = ([1, 2, 3, 4, 5, 6, 7] as Level[]).map((level) => {
     const openCount = counts.get(level) ?? 0;
     return { level, name: LEVEL_NAMES[level], openCount, available: openCount > 0 };
   });
@@ -519,7 +519,7 @@ app.get('/api/admin/questions', async (c) => {
   const params: unknown[] = [];
   if (level) {
     const lv = parseInt(level, 10);
-    if (lv >= 1 && lv <= 6) {
+    if (lv >= 1 && lv <= 7) {
       conditions.push('level = ?');
       params.push(lv);
     }
@@ -679,7 +679,7 @@ app.get('/api/admin/attempts', async (c) => {
     params.push(status);
   }
   const lv = parseInt(level, 10);
-  if (lv >= 1 && lv <= 6) {
+  if (lv >= 1 && lv <= 7) {
     conditions.push('level = ?');
     params.push(lv);
   }

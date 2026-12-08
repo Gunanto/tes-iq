@@ -1,7 +1,7 @@
 // Tipe bersama untuk sisi server.
 // Catatan: tipe Puzzle di sini HANYA dipakai di server — kunci jawaban
 // (correctAnswer) tidak pernah dikirim ke browser peserta.
-export type Level = 1 | 2 | 3 | 4 | 5 | 6;
+export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type StatusPeserta = 'Murid' | 'Mahasiswa' | 'Guru' | 'Dosen' | 'Umum';
 

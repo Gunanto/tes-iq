@@ -827,6 +827,254 @@ const generateLevel6Puzzle = (puzzleIndex: number): Puzzle => {
   return puzzles[puzzleIndex % puzzles.length]();
 };
 
+// --- Helper khusus level 7 -------------------------------------------------
+// pickDistinct: ambil n item berbeda dari array (diacak).
+const pickDistinct = <T>(arr: readonly T[], n: number): T[] =>
+  shuffleArray([...arr]).slice(0, n);
+
+// pickOne: ambil satu item acak.
+const pickOne = <T>(arr: readonly T[]): T =>
+  arr[Math.floor(Math.random() * arr.length)];
+
+// Samakan pola jadi string untuk perbandingan kesamaan opsi.
+const patternKey = (p: Pattern): string => JSON.stringify(p);
+
+/**
+ * Rakit sebuah Puzzle dari matriks + jawaban benar + pengecoh.
+ * Menjamin: tepat 6 opsi yang semuanya BERBEDA, dan tepat satu opsi
+ * sama dengan jawaban benar. Bila ada duplikat (tidak boleh terjadi
+ * pada template level 7 karena pengecoh dibuat deterministik),
+ * opsi duplikat dibuang dan dilengkapi pola acak yang dijamin berbeda.
+ */
+const finishPuzzle = (
+  matrix: (Pattern | null)[][],
+  correctAnswer: Pattern,
+  distractors: Pattern[],
+): Puzzle => {
+  const seen = new Set<string>();
+  const options: Pattern[] = [];
+  for (const p of [correctAnswer, ...distractors]) {
+    const k = patternKey(p);
+    if (!seen.has(k)) {
+      seen.add(k);
+      options.push(p);
+    }
+  }
+  let guard = 0;
+  while (options.length < 6 && guard < 100) {
+    guard++;
+    const fallback: Pattern = { shapes: [createRandomShape()] };
+    const k = patternKey(fallback);
+    if (!seen.has(k)) {
+      seen.add(k);
+      options.push(fallback);
+    }
+  }
+  const shuffledOptions = shuffleArray(options);
+  const correctAnswerIndex = shuffledOptions.findIndex(
+    (option) => patternKey(option) === patternKey(correctAnswer),
+  );
+  return { matrix, options: shuffledOptions, correctAnswer: correctAnswerIndex };
+};
+
+// Generate Level 7 puzzles - Singularitas (di atas AI).
+// Kelima pola BARU ini menggabungkan 2-3 aturan sekaligus —
+// berbeda dari level 3-6 yang sebagian meminjam pola level bawah.
+const generateLevel7Puzzle = (puzzleIndex: number): Puzzle => {
+  const puzzles = [
+    // Puzzle 1: Operasi XOR bentuk.
+    // Tiap sel berisi subset dari 3 bentuk slot (A, B, C) pada posisi tetap.
+    // Aturan: sel ke-3 tiap baris DAN kolom = XOR (selisih simetris) dua sel
+    // pertama — bentuk yang muncul di tepat satu dari dua sel pertama.
+    () => {
+      const slotTypes = pickDistinct(shapeTypes, 3);
+      const slotColors = pickDistinct(colors, 3);
+      const slotPos = [
+        { x: 0.3, y: 0.3 },
+        { x: 0.7, y: 0.3 },
+        { x: 0.5, y: 0.7 },
+      ];
+      const slot = (i: number): Shape => ({
+        type: slotTypes[i],
+        size: 'medium',
+        color: slotColors[i],
+        rotation: 0,
+        position: slotPos[i],
+      });
+      // mask: bit 0 = A, bit 1 = B, bit 2 = C.
+      const cell = (mask: number): Pattern => ({
+        shapes: [0, 1, 2].filter((i) => mask & (1 << i)).map(slot),
+      });
+      const matrix: (Pattern | null)[][] = [
+        [cell(1), cell(2), cell(3)],
+        [cell(2), cell(3), cell(1)],
+        [cell(3), cell(1), null],
+      ];
+      const correctAnswer: Pattern = cell(2); // {B} = {A,B} XOR {A}
+      const distractors: Pattern[] = [
+        cell(1), // {A}
+        cell(4), // {C}
+        cell(3), // {A,B}
+        cell(5), // {A,C}
+        cell(6), // {B,C}
+      ];
+      return finishPuzzle(matrix, correctAnswer, distractors);
+    },
+
+    // Puzzle 2: Dua aturan sekaligus.
+    // Baris: jenis bentuk bersiklus (T0 -> T1 -> T2 -> T0 ...).
+    // Kolom: putaran naik 30° tiap langkah (0 -> 30 -> 60).
+    // Jawaban harus memenuhi KEDUA aturan. Putaran 30° dipakai supaya
+    // putaran terlihat berbeda pada semua jenis bentuk (termasuk
+    // persegi dan salib yang simetris pada kelipatan 90°).
+    () => {
+      const rotatable: Shape['type'][] = ['triangle', 'star', 'square', 'cross', 'diamond'];
+      const types = pickDistinct(rotatable, 3);
+      const size = pickOne(sizes);
+      const color = pickOne(colors);
+      const shape = (t: Shape['type'], rot: number): Shape => ({
+        type: t,
+        size,
+        color,
+        rotation: rot,
+        position: { x: 0.5, y: 0.5 },
+      });
+      const matrix: (Pattern | null)[][] = [
+        [{ shapes: [shape(types[0], 0)] }, { shapes: [shape(types[1], 0)] }, { shapes: [shape(types[2], 0)] }],
+        [{ shapes: [shape(types[1], 30)] }, { shapes: [shape(types[2], 30)] }, { shapes: [shape(types[0], 30)] }],
+        [{ shapes: [shape(types[2], 60)] }, { shapes: [shape(types[0], 60)] }, null],
+      ];
+      const correctAnswer: Pattern = { shapes: [shape(types[1], 60)] };
+      const distractors: Pattern[] = [
+        { shapes: [shape(types[1], 30)] }, // jenis benar, putaran salah
+        { shapes: [shape(types[1], 0)] }, // jenis benar, putaran salah
+        { shapes: [shape(types[0], 60)] }, // putaran benar, jenis salah
+        { shapes: [shape(types[2], 60)] }, // putaran benar, jenis salah
+        { shapes: [shape('circle', 0)] }, // jenis di luar siklus
+      ];
+      return finishPuzzle(matrix, correctAnswer, distractors);
+    },
+
+    // Puzzle 3: Deret ganda — jumlah bentuk dan putaran.
+    // Jumlah bentuk naik 1 tiap langkah searah baris maupun kolom
+    // (siklus 1 -> 2 -> 3 -> 1 ...). Putaran naik 45° searah baris
+    // dan TURUN 45° searah kolom (arah berlawanan).
+    () => {
+      const type = pickOne(['triangle', 'star'] as const);
+      const color = pickOne(colors);
+      const positionsFor = (k: number): { x: number; y: number }[] =>
+        k === 1
+          ? [{ x: 0.5, y: 0.5 }]
+          : k === 2
+            ? [{ x: 0.3, y: 0.5 }, { x: 0.7, y: 0.5 }]
+            : [{ x: 0.25, y: 0.5 }, { x: 0.5, y: 0.5 }, { x: 0.75, y: 0.5 }];
+      const cell = (k: number, rot: number): Pattern => ({
+        shapes: positionsFor(k).map((p) => ({
+          type,
+          size: 'small',
+          color,
+          rotation: rot,
+          position: p,
+        })),
+      });
+      const matrix: (Pattern | null)[][] = [
+        [cell(1, 0), cell(2, 45), cell(3, 90)],
+        [cell(2, -45), cell(3, 0), cell(1, 45)],
+        [cell(3, -90), cell(1, -45), null],
+      ];
+      const correctAnswer: Pattern = cell(2, 0);
+      const distractors: Pattern[] = [
+        cell(2, 45), // jumlah benar, putaran salah
+        cell(2, -45), // jumlah benar, putaran salah
+        cell(1, 0), // putaran benar, jumlah salah
+        cell(3, 0), // putaran benar, jumlah salah
+        cell(1, 45), // keduanya salah
+      ];
+      return finishPuzzle(matrix, correctAnswer, distractors);
+    },
+
+    // Puzzle 4: Pola bersarang.
+    // Bentuk luar (besar) bersiklus searah baris; bentuk kecil di
+    // dalamnya mengikuti aturan yang SAMA (bersiklus searah baris juga,
+    // dan searah kolom). Jawaban harus memenuhi kedua siklus.
+    () => {
+      const outerTypes = pickDistinct(shapeTypes, 3);
+      const innerTypes = pickDistinct(
+        shapeTypes.filter((t) => !outerTypes.includes(t)),
+        3,
+      );
+      const outerColor = pickOne(['black', 'gray'] as const);
+      const cell = (o: number, i: number): Pattern => ({
+        shapes: [
+          {
+            type: outerTypes[o],
+            size: 'large',
+            color: outerColor,
+            rotation: 0,
+            position: { x: 0.5, y: 0.5 },
+          },
+          {
+            type: innerTypes[i],
+            size: 'small',
+            color: 'white',
+            rotation: 0,
+            position: { x: 0.5, y: 0.5 },
+          },
+        ],
+      });
+      const matrix: (Pattern | null)[][] = [
+        [cell(0, 0), cell(1, 1), cell(2, 2)],
+        [cell(1, 1), cell(2, 2), cell(0, 0)],
+        [cell(2, 2), cell(0, 0), null],
+      ];
+      const correctAnswer: Pattern = cell(1, 1);
+      const distractors: Pattern[] = [
+        cell(1, 0), // luar benar, dalam salah
+        cell(1, 2), // luar benar, dalam salah
+        cell(0, 1), // dalam benar, luar salah
+        cell(2, 1), // dalam benar, luar salah
+        cell(0, 2), // keduanya salah
+      ];
+      return finishPuzzle(matrix, correctAnswer, distractors);
+    },
+
+    // Puzzle 5: Bentuk bergerak.
+    // Posisi bentuk bergerak searah jarum jam mengelilingi empat sudut
+    // tiap langkah (searah baris maupun kolom). Ukuran bersiklus
+    // kecil -> sedang -> besar searah kolom (dan sebaliknya searah baris).
+    () => {
+      const type = pickOne(shapeTypes);
+      const color = pickOne(colors);
+      const corners = [
+        { x: 0.25, y: 0.25 },
+        { x: 0.75, y: 0.25 },
+        { x: 0.75, y: 0.75 },
+        { x: 0.25, y: 0.75 },
+      ];
+      const sizeCycle: Shape['size'][] = ['small', 'medium', 'large'];
+      const cell = (p: number, s: number): Pattern => ({
+        shapes: [{ type, size: sizeCycle[s], color, rotation: 0, position: corners[p] }],
+      });
+      const matrix: (Pattern | null)[][] = [
+        [cell(0, 0), cell(1, 2), cell(2, 1)],
+        [cell(1, 1), cell(2, 0), cell(3, 2)],
+        [cell(2, 2), cell(3, 1), null],
+      ];
+      const correctAnswer: Pattern = cell(0, 0);
+      const distractors: Pattern[] = [
+        cell(0, 1), // posisi benar, ukuran salah
+        cell(0, 2), // posisi benar, ukuran salah
+        cell(1, 0), // ukuran benar, posisi salah
+        cell(3, 0), // ukuran benar, posisi salah
+        cell(2, 0), // keduanya salah
+      ];
+      return finishPuzzle(matrix, correctAnswer, distractors);
+    },
+  ];
+
+  return puzzles[puzzleIndex % puzzles.length]();
+};
+
 // Shuffle array utility
 const shuffleArray = <T>(array: T[]): T[] => {
   const shuffled = [...array];
@@ -851,6 +1099,8 @@ export const generatePuzzle = (level: Level, puzzleIndex: number): Puzzle => {
       return generateLevel5Puzzle(puzzleIndex);
     case 6:
       return generateLevel6Puzzle(puzzleIndex);
+    case 7:
+      return generateLevel7Puzzle(puzzleIndex);
     default:
       return generateLevel1Puzzle(puzzleIndex);
   }

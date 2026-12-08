@@ -9,7 +9,8 @@ const LEVEL_BASE_IQ: Record<Level, number> = {
   3: 105,  // Moderate complexity
   4: 115,  // Advanced patterns
   5: 125,  // Complex reasoning
-  6: 135   // Expert level
+  6: 135,  // Expert level
+  7: 145   // Singularitas — multi-aturan sekaligus (di atas AI)
 };
 
 const LEVEL_IQ_RANGE: Record<Level, { min: number; max: number }> = {
@@ -18,7 +19,8 @@ const LEVEL_IQ_RANGE: Record<Level, { min: number; max: number }> = {
   3: { min: 90, max: 120 },
   4: { min: 100, max: 130 },
   5: { min: 110, max: 140 },
-  6: { min: 120, max: 150 }
+  6: { min: 120, max: 150 },
+  7: { min: 130, max: 160 }
 };
 
 /**

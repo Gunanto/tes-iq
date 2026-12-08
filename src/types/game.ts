@@ -3,7 +3,7 @@
 // PENTING: tidak ada tipe di sini yang menyimpan kunci jawaban.
 // Soal yang diterima browser hanya berisi matrix + options.
 // Kunci jawaban hanya ada di server dan tidak pernah dipakai oleh kode client.
-export type Level = 1 | 2 | 3 | 4 | 5 | 6;
+export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type StatusPeserta = 'Murid' | 'Mahasiswa' | 'Guru' | 'Dosen' | 'Umum';
 

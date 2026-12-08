@@ -48,6 +48,13 @@ export const TEMPLATE_NAMES: Record<Level, string[]> = {
     'Pinjaman level 5: deret matematika (ulangan)',
     'Pinjaman level 5: transformasi rekursif (ulangan)',
   ],
+  7: [
+    'Operasi XOR bentuk',
+    'Dua aturan: baris bentuk, kolom putaran',
+    'Deret ganda: jumlah dan putaran',
+    'Pola bersarang',
+    'Bentuk bergerak',
+  ],
 };
 
 /** Kode template, mis. level 1 template ke-3 -> "L1T3". */
@@ -68,7 +75,7 @@ export function templateName(level: Level, code: string): string {
 export function parseTemplateCode(
   code: string,
 ): { level: Level; templateIndex: number } | null {
-  const m = /^L([1-6])T([1-5])$/.exec(code);
+  const m = /^L([1-7])T([1-5])$/.exec(code);
   if (!m) return null;
   return { level: parseInt(m[1], 10) as Level, templateIndex: parseInt(m[2], 10) - 1 };
 }
@@ -80,6 +87,7 @@ export const LEVEL_NAMES: Record<Level, string> = {
   4: 'Neraka',
   5: 'Khayangan',
   6: 'AI',
+  7: 'Singularitas',
 };
 
 export const STATUS_PESERTA = ['Murid', 'Mahasiswa', 'Guru', 'Dosen', 'Umum'] as const;

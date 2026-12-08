@@ -15,8 +15,12 @@
 //      ke layar saat pertama kali dibuat — catat dan simpan baik-baik.
 //      Bila admin sudah ada, seed TIDAK mengubah apa pun (tidak menimpa
 //      password, tidak membuat akun baru).
-//   4. Mengisi 30 soal awal (5 per level, dari template yang sudah ada)
-//      bila tabel questions masih kosong. Semua soal dibuat terbuka (isOpen=1).
+//   4. Mengisi soal awal (5 per level, dari template yang sudah ada).
+//      Per LEVEL: soal hanya ditambahkan bila level itu BELUM punya soal
+//      sama sekali. Jadi seed di database lama (30 soal level 1-6) hanya
+//      menambahkan 5 soal level 7 tanpa mengubah/menduplikasi soal yang
+//      sudah ada. Semua soal dibuat terbuka (isOpen=1). Seed tetap
+//      idempotent — jalankan berulang kali pun tidak ada yang ganda.
 //
 // Mode database mengikuti DATABASE_URL:
 //   - mysql://...  -> MariaDB (produksi, wajib di komputer Miss Eni)
@@ -59,38 +63,43 @@ async function main(): Promise<void> {
     console.log(`Sudah ada ${adminCount} akun admin — seed admin dilewati (tidak ada yang diubah).`);
   }
 
-  // 3) Soal awal — hanya bila tabel masih kosong.
-  const countRow = await db.get<{ n: number }>('SELECT COUNT(*) AS n FROM questions');
-  const existing = countRow?.n ?? 0;
-  if (existing > 0) {
-    console.log(`Tabel questions sudah berisi ${existing} soal — seed soal dilewati.`);
-  } else {
-    const now = new Date().toISOString();
-    let inserted = 0;
-    for (let level = 1; level <= 6; level++) {
-      for (let templateIndex = 0; templateIndex < 5; templateIndex++) {
-        const puzzle = generatePuzzle(level as Level, templateIndex);
-        const code = templateCode(level as Level, templateIndex);
-        await db.run(
-          'INSERT INTO questions (level, template, matrix, options, correctAnswer, isOpen, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [
-            level,
-            code,
-            JSON.stringify(puzzle.matrix),
-            JSON.stringify(puzzle.options),
-            puzzle.correctAnswer,
-            1,
-            now,
-          ],
-        );
-        inserted++;
-        console.log(
-          `  Level ${level} — ${code} "${templateName(level as Level, code)}" ditambahkan.`,
-        );
-      }
+  // 3) Soal awal — per level: tambahkan 5 soal bila level itu belum
+  //    punya soal. Soal/hasil/token/akun yang sudah ada TIDAK PERNAH
+  //    diubah/dihapus oleh seed.
+  const now = new Date().toISOString();
+  let inserted = 0;
+  for (let level = 1; level <= 7; level++) {
+    const levelRow = await db.get<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM questions WHERE level = ?',
+      [level],
+    );
+    const existingForLevel = levelRow?.n ?? 0;
+    if (existingForLevel > 0) {
+      console.log(`Level ${level} sudah berisi ${existingForLevel} soal — dilewati.`);
+      continue;
     }
-    console.log(`\nSeed soal selesai: ${inserted} soal ditambahkan (5 per level).`);
+    for (let templateIndex = 0; templateIndex < 5; templateIndex++) {
+      const puzzle = generatePuzzle(level as Level, templateIndex);
+      const code = templateCode(level as Level, templateIndex);
+      await db.run(
+        'INSERT INTO questions (level, template, matrix, options, correctAnswer, isOpen, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [
+          level,
+          code,
+          JSON.stringify(puzzle.matrix),
+          JSON.stringify(puzzle.options),
+          puzzle.correctAnswer,
+          1,
+          now,
+        ],
+      );
+      inserted++;
+      console.log(
+        `  Level ${level} — ${code} "${templateName(level as Level, code)}" ditambahkan.`,
+      );
+    }
   }
+  console.log(`\nSeed soal selesai: ${inserted} soal ditambahkan (5 per level yang kosong).`);
 
   await db.close();
 }

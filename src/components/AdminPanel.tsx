@@ -58,6 +58,7 @@ const LEVEL_OPTIONS: { value: Level; label: string }[] = [
   { value: 4, label: 'Level 4 — Neraka' },
   { value: 5, label: 'Level 5 — Khayangan' },
   { value: 6, label: 'Level 6 — AI' },
+  { value: 7, label: 'Level 7 — Singularitas' },
 ];
 
 const STATUS_PESERTA = ['Murid', 'Mahasiswa', 'Guru', 'Dosen', 'Umum'];

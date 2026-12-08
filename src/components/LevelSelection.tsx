@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Brain, Star, Crown, Flame, Sparkles, Bot, Lock } from 'lucide-react';
+import { Brain, Star, Crown, Flame, Sparkles, Bot, Lock, Infinity as InfinityIcon } from 'lucide-react';
 import type { Level, LevelInfo } from '../types/game';
 import { fetchLevels } from '../api';
 
@@ -43,6 +43,12 @@ const LEVEL_META: Record<Level, { description: string; icon: typeof Brain; color
     icon: Bot,
     color: 'from-gray-800 to-black',
     difficulty: 'AI',
+  },
+  7: {
+    description: 'Tiga aturan sekaligus: XOR, deret ganda, dan pola bersarang',
+    icon: InfinityIcon,
+    color: 'from-fuchsia-500 to-violet-800',
+    difficulty: 'Singularitas',
   },
 };
 

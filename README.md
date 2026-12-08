@@ -33,13 +33,13 @@ Tes IQ adalah aplikasi web berbasis tes Matriks Progresif Raven. Aplikasi ini me
 - **Anti-Intip Kunci Jawaban**: Kunci jawaban hanya ada di server — peserta tidak bisa melihatnya lewat browser
 - **Mode Gelap/Terang**: Tombol bulan/matahari di semua halaman; pilihan tersimpan di browser dan mengikuti preferensi sistem bila belum pernah dipilih
 - **Lanjut Setelah Refresh**: Refresh saat mengerjakan langsung kembali ke soal terakhir yang belum dijawab; refresh di panel admin tetap di panel dan tetap login (selama tab tidak ditutup)
-- **Footer & Versi**: Footer di semua halaman dengan nomor versi aplikasi (saat ini 1.0.0, lihat bagian "Versi")
+- **Footer & Versi**: Footer di semua halaman dengan nomor versi aplikasi (saat ini 1.1.0, lihat bagian "Versi")
 
 ### Alur Peserta (tanpa login, wajib token)
 
 1. Masukkan **token peserta** 6 karakter yang dibagikan admin (diverifikasi ke server)
 2. Isi identitas: nama, status (Murid/Mahasiswa/Guru/Dosen/Umum), instansi, kecamatan, kabupaten, provinsi — nama, kecamatan, kabupaten, dan provinsi minimal 3 huruf (hanya huruf yang dihitung; spasi, angka, dan tanda baca tidak dihitung, jadi "A A" ditolak); instansi wajib diisi. Isian yang terlalu pendek ditolak dengan pesan di bawah kolom yang salah, dan server juga menolaknya (400).
-3. Pilih level (Pemula, Menengah, Lanjutan, Neraka, Khayangan, AI) — level tanpa soal terbuka tampil "Tutup"
+3. Pilih level (Pemula, Menengah, Lanjutan, Neraka, Khayangan, AI, Singularitas) — level tanpa soal terbuka tampil "Tutup"
 4. Kerjakan soal dari server — tiap jawaban langsung dinilai di server, hanya Benar/Salah yang ditampilkan
 5. Lihat hasil akhir: skor, IQ, klasifikasi, dan persentil
 
@@ -197,7 +197,19 @@ Periksa service: `sudo systemctl status tes-iq`, dan cek API: `curl https://tes-
 
 ## Versi
 
-Versi aplikasi saat ini: **1.0.0** (versi ber-version pertama, 2026-12-08 — berisi refresh tetap di admin, tes peserta lanjut dari soal terakhir, mode gelap/terang, dan footer).
+Versi aplikasi saat ini: **1.1.0** (2026-12-08 — menambah Level 7 "Singularitas" dengan 5 pola baru yang menggabungkan 2-3 aturan sekaligus).
+
+**Level 7 — Singularitas** (di atas level 6 "AI", 5 soal, semua template baru — bukan pinjaman):
+
+| Template | Aturan |
+| -------- | ------ |
+| Operasi XOR bentuk | Sel ke-3 tiap baris/kolom = XOR (selisih simetris) dua sel pertama |
+| Dua aturan: baris bentuk, kolom putaran | Baris mengatur jenis bentuk (bersiklus), kolom mengatur putaran (+30° tiap langkah) |
+| Deret ganda: jumlah dan putaran | Jumlah bentuk naik 1 tiap langkah; putaran naik 45° searah baris, turun 45° searah kolom |
+| Pola bersarang | Bentuk luar besar bersiklus; bentuk kecil di dalamnya mengikuti aturan yang sama |
+| Bentuk bergerak | Posisi bergerak searah jarum jam tiap langkah; ukuran bersiklus kecil → sedang → besar |
+
+Pemetaan IQ level 7: basis 145, rentang 130–160. Nilai sempurna 5/5 di level 7 = IQ 160 (lebih tinggi dari sempurna level 6 = 150); 0/5 di level 7 = IQ 130 (batas bawah level 7, sesuai rumus yang sama seperti level lain — IQ dihitung dari level yang dikerjakan dan akurasi).
 
 Satu sumber kebenaran untuk nomor versi adalah field `"version"` di `package.json`. Nilai itu disuntikkan ke bundle oleh Vite (lihat `vite.config.ts` dan `src/version.ts`) dan ditampilkan di footer semua halaman — jadi footer dan `package.json` selalu sama.
 
