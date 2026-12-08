@@ -1,8 +1,9 @@
-// Panel admin — hanya bisa diakses dengan token admin (6 karakter).
+// Panel admin — hanya bisa diakses dengan login username + password.
 //
 // Fitur: CRUD soal (tambah/edit/hapus/toggle buka-tutup, regenerate,
 // pratinjau dengan kunci jawaban), manajemen hasil (cari/filter/hapus/
-// ekspor CSV), dan pengaturan token admin (lihat + rotasi).
+// ekspor CSV), dan pengaturan (token peserta — lihat + rotasi, ganti
+// password, ubah username).
 //
 // RESPONSIF (mobile-first): tab bisa di-scroll horizontal, tabel berada
 // dalam wadah overflow-x-auto agar bisa digeser di HP, tombol cukup besar
@@ -29,6 +30,8 @@ import type { AdminAttempt, AdminQuestion, Level } from '../types/game';
 import {
   adminLogin,
   adminLogout,
+  changeAdminPassword,
+  changeAdminUsername,
   createAdminQuestion,
   deleteAdminAttempt,
   deleteAdminQuestion,
@@ -36,11 +39,12 @@ import {
   fetchAdminAttempts,
   fetchAdminQuestions,
   fetchAdminStats,
-  fetchAdminToken,
+  fetchParticipantToken,
   fetchTemplates,
   getAdminSession,
+  getAdminUsername,
   regenerateAdminQuestion,
-  rotateAdminToken,
+  rotateParticipantToken,
   updateAdminQuestion,
 } from '../api';
 import QuestionPreview from './QuestionPreview';
@@ -68,8 +72,10 @@ const tabClass = (active: boolean) =>
 
 const AdminPanel: React.FC = () => {
   const [loggedIn, setLoggedIn] = useState<boolean>(() => getAdminSession() !== null);
-  const [loginToken, setLoginToken] = useState('');
+  const [loginUsername, setLoginUsername] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [loginNotice, setLoginNotice] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [tab, setTab] = useState<Tab>('soal');
@@ -102,9 +108,18 @@ const AdminPanel: React.FC = () => {
   const [fStatus, setFStatus] = useState('');
   const [fLevel, setFLevel] = useState('');
 
-  // --- Token ---
+  // --- Token peserta ---
   const [currentToken, setCurrentToken] = useState('');
   const [rotating, setRotating] = useState(false);
+
+  // --- Akun admin (ganti password / ubah username) ---
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [newUsername, setNewUsername] = useState('');
+  const [usernamePassword, setUsernamePassword] = useState('');
+  const [changingUsername, setChangingUsername] = useState(false);
 
   const showError = (message: string) => {
     setError(message);
@@ -152,7 +167,7 @@ const AdminPanel: React.FC = () => {
 
   const loadToken = useCallback(async () => {
     try {
-      setCurrentToken(await fetchAdminToken());
+      setCurrentToken(await fetchParticipantToken());
     } catch (e) {
       showError(e instanceof Error ? e.message : 'Gagal memuat token.');
     }
@@ -184,17 +199,19 @@ const AdminPanel: React.FC = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = loginToken.trim().toUpperCase();
-    if (token.length !== 6) {
-      setLoginError('Token terdiri dari 6 karakter.');
+    const username = loginUsername.trim();
+    if (!username || !loginPassword) {
+      setLoginError('Username dan password wajib diisi.');
       return;
     }
     setLoggingIn(true);
     setLoginError('');
+    setLoginNotice('');
     try {
-      await adminLogin(token);
+      await adminLogin(username, loginPassword);
       setLoggedIn(true);
-      setLoginToken('');
+      setLoginUsername('');
+      setLoginPassword('');
     } catch (err) {
       setLoginError(err instanceof Error ? err.message : 'Login gagal.');
     } finally {
@@ -306,20 +323,70 @@ const AdminPanel: React.FC = () => {
   const handleRotate = async () => {
     if (
       !window.confirm(
-        'Rotasi token? Token lama langsung tidak berlaku dan Anda harus login dengan token baru.',
+        'Rotasi token peserta? Token lama langsung tidak berlaku untuk peserta. Sesi admin Anda tetap berlaku.',
       )
     ) {
       return;
     }
     setRotating(true);
     try {
-      const token = await rotateAdminToken();
+      const token = await rotateParticipantToken();
       setCurrentToken(token);
-      showNotice(`Token baru: ${token}. Token lama sudah tidak berlaku.`);
+      showNotice(`Token peserta baru: ${token}. Token lama sudah tidak berlaku.`);
     } catch (err) {
       showError(err instanceof Error ? err.message : 'Rotasi token gagal.');
     } finally {
       setRotating(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const username = getAdminUsername();
+    if (!username) {
+      showError('Sesi admin tidak ditemukan. Silakan login lagi.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      showError('Password baru minimal 8 karakter.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showError('Konfirmasi password baru tidak cocok.');
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await changeAdminPassword(username, oldPassword, newPassword);
+      setOldPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      handleLogout();
+      setLoginNotice('Password berhasil diganti. Silakan login lagi dengan password baru.');
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Ganti password gagal.');
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleChangeUsername = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const username = getAdminUsername();
+    if (!username) {
+      showError('Sesi admin tidak ditemukan. Silakan login lagi.');
+      return;
+    }
+    setChangingUsername(true);
+    try {
+      const updated = await changeAdminUsername(username, usernamePassword, newUsername.trim());
+      setNewUsername('');
+      setUsernamePassword('');
+      showNotice(`Username berhasil diubah menjadi "${updated}".`);
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Ubah username gagal.');
+    } finally {
+      setChangingUsername(false);
     }
   };
 
@@ -336,20 +403,49 @@ const AdminPanel: React.FC = () => {
             </div>
             <h2 className="text-2xl font-bold text-gray-800">Masuk Admin</h2>
             <p className="text-gray-600 mt-2 text-sm">
-              Masukkan token admin 6 karakter untuk membuka panel admin.
+              Masukkan username dan password admin untuk membuka panel admin.
             </p>
           </div>
           <form onSubmit={handleLogin} className="space-y-4">
-            <input
-              type="text"
-              value={loginToken}
-              onChange={(e) =>
-                setLoginToken(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
-              }
-              placeholder="Contoh: A1B2C3"
-              autoComplete="off"
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 text-center text-2xl font-mono tracking-[0.3em] uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-            />
+            <div>
+              <label
+                htmlFor="admin-username"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Username
+              </label>
+              <input
+                id="admin-username"
+                type="text"
+                value={loginUsername}
+                onChange={(e) => setLoginUsername(e.target.value)}
+                placeholder="Username admin"
+                autoComplete="username"
+                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Password admin"
+                autoComplete="current-password"
+                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+            </div>
+            {loginNotice && (
+              <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+                {loginNotice}
+              </p>
+            )}
             {loginError && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
                 {loginError}
@@ -807,14 +903,15 @@ const AdminPanel: React.FC = () => {
           <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <KeyRound className="w-5 h-5 text-blue-600" />
-              Token Admin
+              Token Peserta
             </h3>
             <p className="text-sm text-gray-600 mb-4">
-              Token ini dipakai untuk masuk ke panel admin. Token selalu terlihat di sini —
-              simpan baik-baik dan jangan dibagikan ke peserta.
+              Token ini diinput peserta di halaman masuk sebelum mengisi data diri. Token
+              selalu terlihat di sini — bagikan token ini kepada peserta yang boleh
+              mengerjakan tes.
             </p>
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 sm:p-6 text-center mb-4">
-              <div className="text-xs text-gray-500 mb-1">Token saat ini</div>
+              <div className="text-xs text-gray-500 mb-1">Token peserta saat ini</div>
               <div className="text-3xl sm:text-4xl font-mono font-bold tracking-[0.3em] text-gray-800 break-all">
                 {currentToken || '...'}
               </div>
@@ -827,9 +924,109 @@ const AdminPanel: React.FC = () => {
               {rotating ? 'Memutar...' : 'Rotasi Token'}
             </button>
             <p className="text-xs text-gray-500 mt-3">
-              Rotasi membuat token baru — token lama langsung tidak berlaku. Anda tetap login
-              dengan sesi ini sampai kedaluwarsa (24 jam), tapi login berikutnya harus memakai
-              token baru.
+              Rotasi membuat token baru — token lama langsung tidak berlaku untuk peserta.
+              Sesi admin Anda tetap berlaku dan tidak terpengaruh.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <Lock className="w-5 h-5 text-blue-600" />
+              Ganti Password
+            </h3>
+            <form onSubmit={handleChangePassword} className="space-y-3 max-w-md">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Password Lama
+                </label>
+                <input
+                  type="password"
+                  value={oldPassword}
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  autoComplete="current-password"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Password Baru (minimal 8 karakter)
+                </label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Konfirmasi Password Baru
+                </label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  className={inputClass}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={changingPassword}
+                className="w-full sm:w-auto bg-blue-600 text-white py-2.5 px-5 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-60"
+              >
+                {changingPassword ? 'Menyimpan...' : 'Ganti Password'}
+              </button>
+            </form>
+            <p className="text-xs text-gray-500 mt-3">
+              Setelah ganti password, semua sesi admin diputus dan Anda harus login lagi
+              dengan password baru.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <Pencil className="w-5 h-5 text-blue-600" />
+              Ubah Username
+            </h3>
+            <form onSubmit={handleChangeUsername} className="space-y-3 max-w-md">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Username Baru (3–64 karakter, tanpa spasi)
+                </label>
+                <input
+                  type="text"
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                  autoComplete="off"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Password Saat Ini
+                </label>
+                <input
+                  type="password"
+                  value={usernamePassword}
+                  onChange={(e) => setUsernamePassword(e.target.value)}
+                  autoComplete="current-password"
+                  className={inputClass}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={changingUsername}
+                className="w-full sm:w-auto bg-blue-600 text-white py-2.5 px-5 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-60"
+              >
+                {changingUsername ? 'Menyimpan...' : 'Ubah Username'}
+              </button>
+            </form>
+            <p className="text-xs text-gray-500 mt-3">
+              Username saat ini:{' '}
+              <span className="font-mono font-medium">{getAdminUsername() ?? '—'}</span>.
+              Sesi Anda tetap berlaku setelah username diubah.
             </p>
           </div>
 
@@ -837,7 +1034,8 @@ const AdminPanel: React.FC = () => {
             <h3 className="text-lg font-semibold text-gray-800 mb-2">Tentang Sesi</h3>
             <p className="text-sm text-gray-600">
               Sesi admin berlaku 24 jam dan tersimpan di tab browser ini saja. Menutup tab
-              akan mengakhiri sesi — Anda perlu login lagi dengan token admin.
+              akan mengakhiri sesi — Anda perlu login lagi dengan username dan password
+              admin.
             </p>
           </div>
         </div>

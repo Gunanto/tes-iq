@@ -29,31 +29,33 @@ Tes IQ adalah aplikasi web berbasis tes Matriks Progresif Raven. Aplikasi ini me
 - **Aksesibilitas**: Desain inklusif sesuai WCAG 2.1
 - **Bahasa Indonesia**: Seluruh antarmuka sudah berbahasa Indonesia
 - **Tampilan Modern**: Antarmuka yang intuitif dan menarik
-- **Panel Admin**: CRUD soal, manajemen hasil, ekspor CSV, dan rotasi token admin
+- **Panel Admin**: CRUD soal, manajemen hasil, ekspor CSV, token peserta, dan akun admin (username + password)
 - **Anti-Intip Kunci Jawaban**: Kunci jawaban hanya ada di server — peserta tidak bisa melihatnya lewat browser
 
-### Alur Peserta (tanpa login)
+### Alur Peserta (tanpa login, wajib token)
 
-1. Isi identitas: nama, status (Murid/Mahasiswa/Guru/Dosen/Umum), instansi, kecamatan, kabupaten, provinsi
-2. Pilih level (Pemula, Menengah, Lanjutan, Neraka, Khayangan, AI) — level tanpa soal terbuka tampil "Tutup"
-3. Kerjakan soal dari server — tiap jawaban langsung dinilai di server, hanya Benar/Salah yang ditampilkan
-4. Lihat hasil akhir: skor, IQ, klasifikasi, dan persentil
+1. Masukkan **token peserta** 6 karakter yang dibagikan admin (diverifikasi ke server)
+2. Isi identitas: nama, status (Murid/Mahasiswa/Guru/Dosen/Umum), instansi, kecamatan, kabupaten, provinsi
+3. Pilih level (Pemula, Menengah, Lanjutan, Neraka, Khayangan, AI) — level tanpa soal terbuka tampil "Tutup"
+4. Kerjakan soal dari server — tiap jawaban langsung dinilai di server, hanya Benar/Salah yang ditampilkan
+5. Lihat hasil akhir: skor, IQ, klasifikasi, dan persentil
 
-### Alur Admin (login dengan token)
+### Alur Admin (login username + password)
 
-1. Buka halaman utama, klik "Masuk Admin", lalu masukkan token admin 6 karakter
+1. Buka halaman utama, klik "Masuk Admin", lalu masukkan username dan password admin
 2. Kelola soal: tambah (pilih level + template), edit (ganti level/template — soal dibuat ulang), hapus, buka/tutup, buat ulang, pratinjau
 3. Kelola hasil: cari/filter (nama/status/level), hapus, ekspor CSV
-4. Pengaturan: lihat token admin saat ini dan rotasi token bila perlu
+4. Pengaturan: lihat dan rotasi **token peserta**, ganti password, ubah username
 
 ## Arsitektur Singkat
 
 ```
 tes-iq/
 ├── src/                  # Frontend React + TypeScript + Vite + Tailwind
-│   ├── App.tsx           # Alur peserta + hasil + rute admin
+│   ├── App.tsx           # Alur peserta (token → form → tes → hasil) + rute admin
 │   ├── api.ts            # Klien API (peserta + admin)
 │   ├── components/
+│   │   ├── TokenGate.tsx         # Halaman masuk token peserta
 │   │   ├── ParticipantForm.tsx   # Form identitas peserta
 │   │   ├── LevelSelection.tsx    # Pilih level (status Buka/Tutup dari server)
 │   │   ├── PuzzleGame.tsx        # Tampilan tes (soal dari server)
@@ -67,8 +69,8 @@ tes-iq/
     ├── puzzleGenerator.ts# Pembangkit soal (hanya di server)
     ├── iq.ts             # Rumus IQ, klasifikasi, persentil (hanya di server)
     ├── templates.ts      # Nama template soal per level (Bahasa Indonesia)
-    ├── auth.ts           # Token admin + sesi admin
-    └── seed.ts           # Buat tabel, token admin, dan 30 soal awal
+    ├── auth.ts           # Token peserta + akun admin (hash password) + sesi admin
+    └── seed.ts           # Buat tabel, token peserta, akun admin default, 30 soal awal
 ```
 
 ### Keamanan Anti-Intip
@@ -84,7 +86,7 @@ tes-iq/
 
 **Database utama/produksi adalah MariaDB** (via `mysql2`). Skema yang sama juga bisa berjalan di SQLite (`bun:sqlite`) sebagai fallback untuk pengujian lokal di komputer tanpa server MariaDB — mode ini bukan yang direkomendasikan.
 
-Tabel: `settings` (token admin), `questions` (soal), `attempts` (hasil peserta), `admin_sessions` (sesi admin). Matrix/options soal disimpan sebagai TEXT berisi JSON, timestamp sebagai TEXT format ISO 8601.
+Tabel: `settings` (token peserta), `questions` (soal), `attempts` (hasil peserta), `admin_users` (akun admin — password hanya sebagai hash argon2id), `admin_sessions` (sesi admin). Matrix/options soal disimpan sebagai TEXT berisi JSON, timestamp sebagai TEXT format ISO 8601.
 
 ## Menyiapkan MariaDB (Komputer Miss Eni)
 
@@ -105,12 +107,15 @@ Langkah ini dilakukan sekali di komputer yang menjalankan server:
    DATABASE_URL=mysql://tesiq:ganti-dengan-password-yang-kuat@localhost:3306/tes_iq
    PORT=3000
    ```
-4. **Jalankan seed** (membuat tabel, token admin, dan 30 soal awal):
+4. **Jalankan seed** (membuat tabel, token peserta, akun admin default, dan 30 soal awal):
    ```bash
    bun install
    bun run seed
    ```
-   Catat **TOKEN ADMIN** 6 karakter yang ditampilkan — token ini dipakai untuk masuk ke panel admin.
+   Catat yang ditampilkan seed:
+   - **TOKEN PESERTA** 6 karakter — dibagikan kepada peserta yang boleh mengerjakan tes. Token selalu terlihat di tab Pengaturan panel admin.
+   - **Akun admin default** (username `admin` + password acak) — hanya ditampilkan saat pertama kali dibuat. Password ini dipakai untuk masuk ke panel admin; setelah login pertama, segera ganti password lewat tab Pengaturan.
+   > Seed bersifat idempotent: dijalankan berulang kali pun tidak mengubah token, akun admin, soal, dan hasil yang sudah ada. Seed hanya membuat yang belum ada.
 5. **Jalankan aplikasi** (lihat "Menjalankan Aplikasi" di bawah).
 
 > Catatan: bila MariaDB belum terinstal di komputer pengembangan dan hanya ingin mencoba, jalankan seed/server tanpa `DATABASE_URL` (atau `DATABASE_URL=sqlite:./tes-iq.db`) — server memakai SQLite lokal sebagai fallback pengujian.
@@ -162,19 +167,37 @@ Salin `.env.example` menjadi `.env` dan isi sesuai kebutuhan. Jangan commit file
 ## Cara Login Admin
 
 1. Buka aplikasi, klik **"Masuk Admin"** di halaman utama.
-2. Masukkan **token admin 6 karakter** (dibuat sekali saat `bun run seed`; token selalu terlihat di tab Pengaturan panel admin).
+2. Masukkan **username dan password admin** (akun default dibuat sekali saat `bun run seed` pertama kali: username `admin` + password acak yang dicetak seed).
 3. Login berhasil menghasilkan sesi admin yang berlaku **24 jam** (tersimpan di tab browser saja).
-4. **Rotasi token**: di tab Pengaturan, klik "Rotasi Token" — token baru langsung dibuat dan token lama seketika tidak berlaku.
+4. **Ganti password**: di tab Pengaturan, isi password lama + password baru (minimal 8 karakter). Setelah ganti password, semua sesi admin diputus dan Anda harus login lagi dengan password baru.
+5. **Ubah username**: di tab Pengaturan, isi username baru + password saat ini. Sesi Anda tetap berlaku.
+6. **Rotasi token peserta**: di tab Pengaturan, klik "Rotasi Token" — token baru langsung dibuat dan token lama seketika tidak berlaku untuk peserta. Sesi admin tidak terpengaruh.
+
+## Redeploy di Server Live
+
+Server live: aplikasi di `/home/ubuntu/tes-iq`, database MariaDB `tes_iq`, service systemd `tes-iq`, HTTPS via Let's Encrypt. Setiap ada perubahan kode baru:
+
+```bash
+cd /home/ubuntu/tes-iq
+git pull
+bun install            # hanya bila package.json berubah
+bun run seed            # aman dijalankan ulang — tidak mengubah token, akun admin, soal, atau hasil yang sudah ada
+bun run build           # hasil build ke dist/
+sudo systemctl restart tes-iq
+```
+
+Periksa service: `sudo systemctl status tes-iq`, dan cek API: `curl https://tes-iq.pakgun.web.id/api/health` (harus `{"ok":true,"mode":"mysql"}`).
 
 ## Endpoint API (Ringkasan)
 
-### Peserta (tanpa login)
+### Peserta (tanpa login, wajib token)
 
 | Method | Endpoint | Keterangan |
 | ------ | -------- | ---------- |
 | GET | `/api/health` | Cek server + mode database |
 | GET | `/api/levels` | Daftar level + jumlah soal terbuka |
-| POST | `/api/attempts` | Buat attempt, kembalikan soal (tanpa kunci jawaban) |
+| POST | `/api/token/verify` | Verifikasi token peserta `{ token }` → `{ valid }` |
+| POST | `/api/attempts` | Buat attempt (wajib `token` peserta yang valid), kembalikan soal (tanpa kunci jawaban) |
 | POST | `/api/attempts/:id/answer` | Kirim jawaban, kembaliannya hanya `{ correct }` |
 | POST | `/api/attempts/:id/finish` | Selesaikan tes, hitung skor/IQ/klasifikasi/persentil |
 
@@ -182,9 +205,11 @@ Salin `.env.example` menjadi `.env` dan isi sesuai kebutuhan. Jangan commit file
 
 | Method | Endpoint | Keterangan |
 | ------ | -------- | ---------- |
-| POST | `/api/admin/login` | Login dengan token admin |
-| GET | `/api/admin/token` | Lihat token admin saat ini |
-| POST | `/api/admin/token/rotate` | Rotasi token admin |
+| POST | `/api/admin/login` | Login dengan `{ username, password }` |
+| GET | `/api/admin/token` | Lihat token peserta saat ini |
+| POST | `/api/admin/token/rotate` | Rotasi token peserta |
+| POST | `/api/admin/change-password` | Ganti password `{ username, currentPassword, newPassword }` — semua sesi diputus |
+| POST | `/api/admin/change-username` | Ubah username `{ username, currentPassword, newUsername }` — sesi tetap berlaku |
 | GET | `/api/admin/templates` | Nama template soal per level |
 | GET | `/api/admin/stats` | Statistik ringkas |
 | GET/POST | `/api/admin/questions` | Daftar / tambah soal |

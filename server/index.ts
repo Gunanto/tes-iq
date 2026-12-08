@@ -17,9 +17,16 @@ import { generatePuzzle } from './puzzleGenerator';
 import { calculateOverallIQ, getIQClassification, getIQPercentile } from './iq';
 import {
   createAdminSession,
-  generateAdminToken,
-  getAdminToken,
+  deleteAllAdminSessions,
+  generateParticipantToken,
+  getAdminUserByUsername,
+  getParticipantToken,
+  hashPassword,
   requireAdmin,
+  updateAdminPassword,
+  updateAdminUsername,
+  verifyPassword,
+  verifyParticipantToken,
 } from './auth';
 import {
   LEVEL_NAMES,
@@ -157,6 +164,14 @@ app.get('/api/levels', async (c) => {
   return c.json({ levels });
 });
 
+/** Verifikasi token peserta — dipakai halaman masuk sebelum form identitas. */
+app.post('/api/token/verify', async (c) => {
+  const body = await readJson(c);
+  const token = typeof body?.token === 'string' ? body.token : '';
+  const valid = await verifyParticipantToken(db, token);
+  return c.json({ valid });
+});
+
 /** Buat attempt baru dan kembalikan soal-soal (tanpa kunci jawaban). */
 app.post('/api/attempts', async (c) => {
   const body = await readJson(c);
@@ -178,6 +193,13 @@ app.post('/api/attempts', async (c) => {
   }
   if (!isValidLevel(level)) {
     return c.json({ error: 'Level tidak valid.' }, 400);
+  }
+
+  // Token peserta WAJIB diverifikasi ulang di server — verifikasi di client
+  // saja tidak cukup karena client bisa diakali.
+  const token = typeof body.token === 'string' ? body.token : '';
+  if (!(await verifyParticipantToken(db, token))) {
+    return c.json({ error: 'Token peserta tidak valid. Masukkan token yang benar.' }, 401);
   }
 
   const open = await db.all<QuestionRow>(
@@ -314,19 +336,23 @@ app.post('/api/attempts/:id/finish', async (c) => {
 
 app.post('/api/admin/login', async (c) => {
   const body = await readJson(c);
-  const token = typeof body?.token === 'string' ? body.token.trim().toUpperCase() : '';
-  if (!token) return c.json({ error: 'Token wajib diisi.' }, 400);
-
-  const stored = await getAdminToken(db);
-  if (!stored) {
-    return c.json({ error: 'Token admin belum dibuat. Jalankan seed terlebih dahulu.' }, 500);
+  const username = typeof body?.username === 'string' ? body.username.trim() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
+  if (!username || !password) {
+    return c.json({ error: 'Username dan password wajib diisi.' }, 400);
   }
-  if (token !== stored) {
-    return c.json({ error: 'Token salah. Periksa kembali token admin.' }, 401);
+
+  const user = await getAdminUserByUsername(db, username);
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    return c.json({ error: 'Username atau password salah.' }, 401);
   }
 
   const session = await createAdminSession(db);
-  return c.json({ sessionToken: session.token, expiresAt: session.expiresAt });
+  return c.json({
+    sessionToken: session.token,
+    expiresAt: session.expiresAt,
+    username: user.username,
+  });
 });
 
 // Semua /api/admin/* di bawah ini wajib session admin yang valid.
@@ -334,17 +360,65 @@ app.use('/api/admin/*', requireAdmin(db));
 
 app.get('/api/admin/me', (c) => c.json({ ok: true }));
 
-/** Token admin saat ini — selalu terlihat oleh admin. */
+/** Token peserta saat ini — selalu terlihat oleh admin. */
 app.get('/api/admin/token', async (c) => {
-  const token = await getAdminToken(db);
+  const token = await getParticipantToken(db);
   return c.json({ token });
 });
 
-/** Rotasi token admin — token lama langsung tidak berlaku. */
+/** Rotasi token peserta — token lama langsung tidak berlaku (juga untuk peserta).
+ *  Sesi admin yang sedang login TIDAK terpengaruh. */
 app.post('/api/admin/token/rotate', async (c) => {
-  const token = generateAdminToken();
+  const token = generateParticipantToken();
   await setSetting(db, 'admin_token', token);
   return c.json({ token });
+});
+
+/** Ganti password admin — wajib password lama. Semua sesi admin diputus,
+ *  jadi setelah ini wajib login lagi dengan password baru. */
+app.post('/api/admin/change-password', async (c) => {
+  const body = await readJson(c);
+  const username = typeof body?.username === 'string' ? body.username.trim() : '';
+  const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
+  const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
+  if (!username || !currentPassword || !newPassword) {
+    return c.json({ error: 'Username, password lama, dan password baru wajib diisi.' }, 400);
+  }
+  if (newPassword.length < 8) {
+    return c.json({ error: 'Password baru minimal 8 karakter.' }, 400);
+  }
+  const user = await getAdminUserByUsername(db, username);
+  if (!user || !(await verifyPassword(currentPassword, user.passwordHash))) {
+    return c.json({ error: 'Password lama salah.' }, 401);
+  }
+  await updateAdminPassword(db, user.id, await hashPassword(newPassword));
+  await deleteAllAdminSessions(db);
+  return c.json({ ok: true });
+});
+
+/** Ubah username admin — wajib password saat ini. Sesi yang sedang login
+ *  tetap berlaku (sesi tidak menyimpan username). */
+app.post('/api/admin/change-username', async (c) => {
+  const body = await readJson(c);
+  const username = typeof body?.username === 'string' ? body.username.trim() : '';
+  const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
+  const newUsername = typeof body?.newUsername === 'string' ? body.newUsername.trim() : '';
+  if (!username || !currentPassword || !newUsername) {
+    return c.json({ error: 'Username lama, password, dan username baru wajib diisi.' }, 400);
+  }
+  if (newUsername.length < 3 || newUsername.length > 64 || /\s/.test(newUsername)) {
+    return c.json({ error: 'Username baru 3–64 karakter tanpa spasi.' }, 400);
+  }
+  const user = await getAdminUserByUsername(db, username);
+  if (!user || !(await verifyPassword(currentPassword, user.passwordHash))) {
+    return c.json({ error: 'Password salah.' }, 401);
+  }
+  const taken = await getAdminUserByUsername(db, newUsername);
+  if (taken && taken.id !== user.id) {
+    return c.json({ error: 'Username baru sudah dipakai.' }, 400);
+  }
+  await updateAdminUsername(db, user.id, newUsername);
+  return c.json({ ok: true, username: newUsername });
 });
 
 /** Daftar nama template per level (untuk form tambah/edit soal). */

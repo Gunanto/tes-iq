@@ -34,13 +34,23 @@ export async function fetchLevels(): Promise<LevelInfo[]> {
   return data.levels;
 }
 
+/** Verifikasi token peserta (6 karakter) sebelum form identitas. */
+export async function verifyParticipantToken(token: string): Promise<boolean> {
+  const data = await request<{ valid: boolean }>('/api/token/verify', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  return data.valid;
+}
+
 export async function createAttempt(
   peserta: DataPeserta,
   level: Level,
+  token: string,
 ): Promise<{ attemptId: number; totalQuestions: number; questions: ServerQuestion[] }> {
   return request('/api/attempts', {
     method: 'POST',
-    body: JSON.stringify({ ...peserta, level }),
+    body: JSON.stringify({ ...peserta, level, token }),
   });
 }
 
@@ -65,6 +75,7 @@ export async function finishAttempt(attemptId: number): Promise<HasilTes> {
 // ---------------------------------------------------------------------------
 
 const SESSION_KEY = 'tes-iq-admin-session';
+const USERNAME_KEY = 'tes-iq-admin-username';
 
 export function getAdminSession(): string | null {
   return sessionStorage.getItem(SESSION_KEY);
@@ -73,6 +84,15 @@ export function getAdminSession(): string | null {
 export function setAdminSession(token: string | null): void {
   if (token) sessionStorage.setItem(SESSION_KEY, token);
   else sessionStorage.removeItem(SESSION_KEY);
+}
+
+export function getAdminUsername(): string | null {
+  return sessionStorage.getItem(USERNAME_KEY);
+}
+
+export function setAdminUsername(username: string | null): void {
+  if (username) sessionStorage.setItem(USERNAME_KEY, username);
+  else sessionStorage.removeItem(USERNAME_KEY);
 }
 
 function authHeaders(): Record<string, string> {
@@ -87,28 +107,60 @@ async function adminRequest<T>(path: string, options: RequestInit = {}): Promise
   });
 }
 
-export async function adminLogin(token: string): Promise<void> {
-  const data = await request<{ sessionToken: string; expiresAt: string }>('/api/admin/login', {
-    method: 'POST',
-    body: JSON.stringify({ token }),
-  });
+export async function adminLogin(username: string, password: string): Promise<void> {
+  const data = await request<{ sessionToken: string; expiresAt: string; username: string }>(
+    '/api/admin/login',
+    {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    },
+  );
   setAdminSession(data.sessionToken);
+  setAdminUsername(data.username);
 }
 
 export async function adminLogout(): Promise<void> {
   setAdminSession(null);
+  setAdminUsername(null);
 }
 
-export async function fetchAdminToken(): Promise<string> {
+/** Token PESERTA saat ini (selalu terlihat oleh admin). */
+export async function fetchParticipantToken(): Promise<string> {
   const data = await adminRequest<{ token: string }>('/api/admin/token');
   return data.token;
 }
 
-export async function rotateAdminToken(): Promise<string> {
+export async function rotateParticipantToken(): Promise<string> {
   const data = await adminRequest<{ token: string }>('/api/admin/token/rotate', {
     method: 'POST',
   });
   return data.token;
+}
+
+/** Ganti password admin — semua sesi diputus, wajib login lagi. */
+export async function changeAdminPassword(
+  username: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  await adminRequest('/api/admin/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ username, currentPassword, newPassword }),
+  });
+}
+
+/** Ubah username admin — sesi yang sedang login tetap berlaku. */
+export async function changeAdminUsername(
+  username: string,
+  currentPassword: string,
+  newUsername: string,
+): Promise<string> {
+  const data = await adminRequest<{ username: string }>('/api/admin/change-username', {
+    method: 'POST',
+    body: JSON.stringify({ username, currentPassword, newUsername }),
+  });
+  setAdminUsername(data.username);
+  return data.username;
 }
 
 export async function fetchTemplates(): Promise<Record<string, string[]>> {

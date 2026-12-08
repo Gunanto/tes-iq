@@ -3,14 +3,16 @@ import { Brain, RotateCcw, Trophy, Github, ShieldCheck } from 'lucide-react';
 import LevelSelection from './components/LevelSelection';
 import PuzzleGame from './components/PuzzleGame';
 import ParticipantForm from './components/ParticipantForm';
+import TokenGate from './components/TokenGate';
 import AdminPanel from './components/AdminPanel';
 import type { DataPeserta, HasilTes, Level, ServerQuestion } from './types/game';
 import { createAttempt } from './api';
 
-type View = 'form' | 'levels' | 'test' | 'result' | 'admin';
+type View = 'token' | 'form' | 'levels' | 'test' | 'result' | 'admin';
 
 function App() {
-  const [view, setView] = useState<View>('form');
+  const [view, setView] = useState<View>('token');
+  const [participantToken, setParticipantToken] = useState<string | null>(null);
   const [peserta, setPeserta] = useState<DataPeserta | null>(null);
   const [currentLevel, setCurrentLevel] = useState<Level | null>(null);
   const [attemptId, setAttemptId] = useState<number | null>(null);
@@ -19,6 +21,12 @@ function App() {
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
 
+  const handleTokenVerified = (token: string) => {
+    setParticipantToken(token);
+    setError('');
+    setView('form');
+  };
+
   const handleFormSubmit = (data: DataPeserta) => {
     setPeserta(data);
     setError('');
@@ -26,14 +34,14 @@ function App() {
   };
 
   const startLevel = async (level: Level) => {
-    if (!peserta) {
-      setView('form');
+    if (!peserta || !participantToken) {
+      setView('token');
       return;
     }
     setStarting(true);
     setError('');
     try {
-      const attempt = await createAttempt(peserta, level);
+      const attempt = await createAttempt(peserta, level, participantToken);
       setAttemptId(attempt.attemptId);
       setQuestions(attempt.questions);
       setCurrentLevel(level);
@@ -57,13 +65,14 @@ function App() {
   };
 
   const newTest = () => {
+    setParticipantToken(null);
     setPeserta(null);
     setCurrentLevel(null);
     setAttemptId(null);
     setQuestions([]);
     setResult(null);
     setError('');
-    setView('form');
+    setView('token');
   };
 
   const getScoreMessage = () => {
@@ -154,7 +163,7 @@ function App() {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 sm:py-10">
         <div className="max-w-6xl mx-auto px-4 mb-4">
           <button
-            onClick={() => setView('form')}
+            onClick={() => setView('token')}
             className="text-sm text-gray-600 hover:text-gray-800 transition-colors"
           >
             ← Kembali ke Tes
@@ -181,16 +190,6 @@ function App() {
             klasik ini.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
-            <a
-              href="https://github.com/Gunanto/tes-iq"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors"
-            >
-              <Github className="w-4 h-4" />
-              Lihat di GitHub
-            </a>
-            <span className="text-gray-300">•</span>
             <button
               onClick={() => setView('admin')}
               className="inline-flex items-center gap-1.5 text-gray-500 hover:text-gray-700 transition-colors"
@@ -214,6 +213,8 @@ function App() {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         )}
+
+        {!starting && view === 'token' && <TokenGate onVerified={handleTokenVerified} />}
 
         {!starting && view === 'form' && <ParticipantForm onSubmit={handleFormSubmit} />}
 
