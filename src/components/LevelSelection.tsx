@@ -1,132 +1,123 @@
-import React from 'react';
-import { Brain, Star, Crown, Flame, Sparkles, Bot, Trophy, CheckCircle } from 'lucide-react';
-import { Level } from '../types/game';
-import { loadGameData, getLevelCompletionStatus } from '../utils/localStorage';
+import React, { useEffect, useState } from 'react';
+import { Brain, Star, Crown, Flame, Sparkles, Bot, Lock } from 'lucide-react';
+import type { Level, LevelInfo } from '../types/game';
+import { fetchLevels } from '../api';
 
 interface LevelSelectionProps {
   onSelectLevel: (level: Level) => void;
 }
 
+const LEVEL_META: Record<Level, { description: string; icon: typeof Brain; color: string; difficulty: string }> = {
+  1: {
+    description: 'Pola sederhana dengan perubahan dasar',
+    icon: Brain,
+    color: 'from-green-400 to-green-600',
+    difficulty: 'Mudah',
+  },
+  2: {
+    description: 'Beberapa aturan pola dan perubahan',
+    icon: Star,
+    color: 'from-yellow-400 to-orange-500',
+    difficulty: 'Sedang',
+  },
+  3: {
+    description: 'Pola rumit dengan banyak variabel',
+    icon: Crown,
+    color: 'from-red-400 to-purple-600',
+    difficulty: 'Sulit',
+  },
+  4: {
+    description: 'Perubahan multi-dimensi dengan pola berulang',
+    icon: Flame,
+    color: 'from-red-600 to-black',
+    difficulty: 'Neraka',
+  },
+  5: {
+    description: 'Hubungan matematika abstrak lintas dimensi',
+    icon: Sparkles,
+    color: 'from-purple-600 to-indigo-900',
+    difficulty: 'Khayangan',
+  },
+  6: {
+    description: 'Perubahan rekursif multi-variabel yang sangat rumit',
+    icon: Bot,
+    color: 'from-gray-800 to-black',
+    difficulty: 'AI',
+  },
+};
+
 const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
-  const storedData = loadGameData();
-  const levelCompletionStatus = getLevelCompletionStatus();
-  const levels = [
-    {
-      level: 1 as Level,
-      title: "Pemula",
-      description: "Pola sederhana dengan perubahan dasar",
-      icon: Brain,
-      color: "from-green-400 to-green-600",
-      difficulty: "Mudah"
-    },
-    {
-      level: 2 as Level,
-      title: "Menengah", 
-      description: "Beberapa aturan pola dan perubahan",
-      icon: Star,
-      color: "from-yellow-400 to-orange-500",
-      difficulty: "Sedang"
-    },
-    {
-      level: 3 as Level,
-      title: "Lanjutan",
-      description: "Pola rumit dengan banyak variabel",
-      icon: Crown,
-      color: "from-red-400 to-purple-600",
-      difficulty: "Sulit"
-    },
-    {
-      level: 4 as Level,
-      title: "Neraka",
-      description: "Perubahan multi-dimensi dengan pola berulang",
-      icon: Flame,
-      color: "from-red-600 to-black",
-      difficulty: "Neraka"
-    },
-    {
-      level: 5 as Level,
-      title: "Khayangan",
-      description: "Hubungan matematika abstrak lintas dimensi",
-      icon: Sparkles,
-      color: "from-purple-600 to-indigo-900",
-      difficulty: "Khayangan"
-    },
-    {
-      level: 6 as Level,
-      title: "AI",
-      description: "Perubahan rekursif multi-variabel yang sangat rumit",
-      icon: Bot,
-      color: "from-gray-800 to-black",
-      difficulty: "AI"
-    }
-  ];
+  const [levels, setLevels] = useState<LevelInfo[] | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchLevels()
+      .then(setLevels)
+      .catch(() => setError('Tidak dapat memuat daftar level. Pastikan server berjalan.'));
+  }, []);
+
+  if (error) {
+    return (
+      <div className="max-w-xl mx-auto bg-white rounded-xl shadow-md p-6 text-center">
+        <p className="text-red-600">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+        >
+          Muat Ulang
+        </button>
+      </div>
+    );
+  }
+
+  if (!levels) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Statistics Header */}
-      <div className="bg-white rounded-xl shadow-md p-6 mb-8">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-yellow-500" />
-          Statistik Anda
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-blue-600">{storedData.highScore}</div>
-            <div className="text-sm text-gray-600">Skor Tertinggi</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-purple-600">{storedData.bestIQ}</div>
-            <div className="text-sm text-gray-600">IQ Terbaik</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-green-600">
-              {storedData.totalQuestionsAnswered > 0 
-                ? Math.round((storedData.correctAnswers / storedData.totalQuestionsAnswered) * 100)
-                : 0}%
-            </div>
-            <div className="text-sm text-gray-600">Akurasi Keseluruhan</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-orange-600">
-              {Object.values(levelCompletionStatus).filter(Boolean).length}/6
-            </div>
-            <div className="text-sm text-gray-600">Level Selesai</div>
-          </div>
-        </div>
-      </div>
-      
       <div className="grid md:grid-cols-3 gap-6 mb-8">
         {levels.map((level) => {
-          const IconComponent = level.icon;
-          const isCompleted = levelCompletionStatus[level.level];
+          const meta = LEVEL_META[level.level];
+          const IconComponent = meta.icon;
+          const available = level.available;
           return (
             <div
               key={level.level}
-              onClick={() => onSelectLevel(level.level)}
-              className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group overflow-hidden relative"
+              onClick={() => available && onSelectLevel(level.level)}
+              className={`bg-white rounded-2xl shadow-lg overflow-hidden relative ${
+                available
+                  ? 'hover:shadow-xl transition-all duration-300 cursor-pointer group'
+                  : 'opacity-70 cursor-not-allowed'
+              }`}
             >
-              {isCompleted && (
-                <div className="absolute top-4 right-4 z-10">
-                  <CheckCircle className="w-6 h-6 text-green-400 bg-white rounded-full" />
+              {!available && (
+                <div className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-gray-800 text-white text-xs px-2 py-1 rounded-full font-medium">
+                  <Lock className="w-3 h-3" />
+                  Tutup
                 </div>
               )}
-              <div className={`bg-gradient-to-r ${level.color} p-6 text-white relative`}>
+              <div className={`bg-gradient-to-r ${meta.color} p-6 text-white relative`}>
                 <div className="flex items-center justify-between mb-4">
                   <IconComponent className="w-8 h-8" />
-                  <span className="text-sm font-medium opacity-90">{level.difficulty}</span>
+                  <span className="text-sm font-medium opacity-90">{meta.difficulty}</span>
                 </div>
-                <h3 className="text-2xl font-bold mb-2">{level.title}</h3>
-                <p className="text-sm opacity-90">{level.description}</p>
+                <h3 className="text-2xl font-bold mb-2">{level.name}</h3>
+                <p className="text-sm opacity-90">{meta.description}</p>
               </div>
-              
+
               <div className="p-6">
                 <div className="grid grid-cols-3 gap-2 mb-4">
                   {Array.from({ length: 9 }, (_, i) => (
                     <div
                       key={i}
                       className={`w-8 h-8 rounded border-2 ${
-                        i === 8 
-                          ? 'border-dashed border-gray-300 bg-gray-50' 
+                        i === 8
+                          ? 'border-dashed border-gray-300 bg-gray-50'
                           : 'border-gray-200 bg-gray-100'
                       }`}
                     >
@@ -136,16 +127,28 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
                     </div>
                   ))}
                 </div>
-                
-                <button className="w-full bg-gray-100 group-hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-lg transition-colors font-medium">
-                  Mulai Level {level.level}
+
+                <button
+                  disabled={!available}
+                  className={`w-full py-3 px-4 rounded-lg transition-colors font-medium ${
+                    available
+                      ? 'bg-gray-100 group-hover:bg-gray-200 text-gray-700'
+                      : 'bg-gray-100 text-gray-400'
+                  }`}
+                >
+                  {available ? `Mulai Level ${level.level}` : 'Level Ditutup'}
                 </button>
+                <p className="text-xs text-gray-500 text-center mt-2">
+                  {available
+                    ? `${level.openCount} soal tersedia`
+                    : 'Belum ada soal terbuka di level ini'}
+                </p>
               </div>
             </div>
           );
         })}
       </div>
-      
+
       <div className="mt-12 bg-white rounded-xl shadow-md p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Cara Bermain</h3>
         <div className="grid md:grid-cols-3 gap-6 text-sm text-gray-600">
@@ -158,7 +161,7 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
               <p>Perhatikan grid 3×3 dan temukan pola atau aturan pada baris dan kolomnya.</p>
             </div>
           </div>
-          
+
           <div className="flex items-start gap-3">
             <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-blue-600 font-bold text-xs">2</span>
@@ -168,7 +171,7 @@ const LevelSelection: React.FC<LevelSelectionProps> = ({ onSelectLevel }) => {
               <p>Tentukan apa yang seharusnya mengisi kotak kosong di kanan bawah untuk melengkapi pola.</p>
             </div>
           </div>
-          
+
           <div className="flex items-start gap-3">
             <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-blue-600 font-bold text-xs">3</span>

@@ -7,4 +7,10 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  server: {
+    // Saat pengembangan, panggilan /api diteruskan ke server Bun (port 3000).
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 });

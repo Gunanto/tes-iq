@@ -1,4 +1,4 @@
-import { Level } from '../types/game';
+import { Level } from './types';
 
 // IQ calculation based on RPM standard scoring
 // Base IQ is 100, with adjustments based on level difficulty and performance

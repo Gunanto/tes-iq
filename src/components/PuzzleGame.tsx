@@ -1,66 +1,73 @@
-import React, { useState, useEffect } from 'react';
-import { Check, X, ArrowRight, Clock, Brain } from 'lucide-react';
-import { Level, Puzzle, QuestionResult } from '../types/game';
-import { generatePuzzle } from '../utils/puzzleGenerator';
-import { calculateQuestionIQ, getIQClassification } from '../utils/iqCalculator';
-import { updateQuestionStats } from '../utils/localStorage';
+import React, { useState } from 'react';
+import { Check, X, Clock } from 'lucide-react';
+import type { HasilTes, Level, ServerQuestion } from '../types/game';
+import { answerQuestion, finishAttempt } from '../api';
 import PatternDisplay from './PatternDisplay';
 
 interface PuzzleGameProps {
+  attemptId: number;
   level: Level;
-  puzzleIndex: number;
-  onAnswer: (result: QuestionResult) => void;
+  questions: ServerQuestion[];
+  onFinish: (result: HasilTes) => void;
+  onError: (message: string) => void;
 }
 
-const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer }) => {
-  const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
+const PuzzleGame: React.FC<PuzzleGameProps> = ({
+  attemptId,
+  level,
+  questions,
+  onFinish,
+  onError,
+}) => {
+  const [puzzleIndex, setPuzzleIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
-  const [startTime, setStartTime] = useState<number>(0);
-  const [endTime, setEndTime] = useState<number>(0);
-  const [questionIQ, setQuestionIQ] = useState<number>(0);
+  const [score, setScore] = useState(0);
+  const [startTime, setStartTime] = useState<number>(Date.now());
+  const [answerTime, setAnswerTime] = useState(0);
+  const [finishing, setFinishing] = useState(false);
 
-  useEffect(() => {
-    const newPuzzle = generatePuzzle(level, puzzleIndex);
-    setPuzzle(newPuzzle);
-    setSelectedAnswer(null);
-    setShowResult(false);
-    setStartTime(Date.now());
-    setEndTime(0);
-    setQuestionIQ(0);
-  }, [level, puzzleIndex]);
+  const puzzle = questions[puzzleIndex];
+  const totalPuzzles = questions.length;
 
-  const handleAnswerSelect = (answerIndex: number) => {
-    if (showResult) return;
-    
+  const handleAnswerSelect = async (answerIndex: number) => {
+    if (showResult || !puzzle) return;
+
     const endTimeStamp = Date.now();
-    setEndTime(endTimeStamp);
-    
-    setSelectedAnswer(answerIndex);
-    const correct = answerIndex === puzzle!.correctAnswer;
-    setIsCorrect(correct);
-    
-    // Calculate IQ for this question
-    const iq = calculateQuestionIQ(level, correct);
-    setQuestionIQ(iq);
-    
-    // Update localStorage stats
-    updateQuestionStats(correct);
-    
-    setShowResult(true);
-    
     const timeSpent = Math.round((endTimeStamp - startTime) / 1000);
-    
-    setTimeout(() => {
-      const result: QuestionResult = {
-        level,
-        questionIndex: puzzleIndex,
-        correct,
-        timeSpent,
-        iq
-      };
-      onAnswer(result);
+    setAnswerTime(timeSpent);
+    setSelectedAnswer(answerIndex);
+
+    try {
+      // Jawaban diperiksa di server — yang kembali hanya Benar/Salah.
+      const { correct } = await answerQuestion(attemptId, puzzle.id, answerIndex, timeSpent);
+      setIsCorrect(correct);
+      if (correct) setScore((s) => s + 1);
+    } catch {
+      onError('Tidak dapat mengirim jawaban. Periksa koneksi lalu coba lagi.');
+      setSelectedAnswer(null);
+      return;
+    }
+
+    setShowResult(true);
+
+    setTimeout(async () => {
+      if (puzzleIndex + 1 >= totalPuzzles) {
+        setFinishing(true);
+        try {
+          const result = await finishAttempt(attemptId);
+          onFinish(result);
+        } catch {
+          setFinishing(false);
+          onError('Tidak dapat menyelesaikan tes. Coba lagi.');
+        }
+        return;
+      }
+      setPuzzleIndex((i) => i + 1);
+      setSelectedAnswer(null);
+      setShowResult(false);
+      setStartTime(Date.now());
     }, 2000);
   };
 
@@ -74,28 +81,32 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
 
   return (
     <div className="max-w-4xl mx-auto">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 justify-between mb-6 text-sm sm:text-base text-gray-600">
+        <span className="font-medium">Level {level}</span>
+        <span>
+          Progres: {puzzleIndex + 1}/{totalPuzzles}
+        </span>
+        <span>Skor: {score}</span>
+      </div>
+
       <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 text-center">
           Apa kelanjutan polanya?
         </h2>
-        
+
         {/* Matrix Display */}
         <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
           {puzzle.matrix.flat().map((pattern, index) => (
             <div
               key={index}
               className={`aspect-square border-2 rounded-lg flex items-center justify-center ${
-                index === 8 
-                  ? 'border-dashed border-blue-300 bg-blue-50' 
+                index === 8
+                  ? 'border-dashed border-blue-300 bg-blue-50'
                   : 'border-gray-300 bg-gray-50'
               }`}
             >
-              {pattern && index !== 8 && (
-                <PatternDisplay pattern={pattern} size={80} />
-              )}
-              {index === 8 && (
-                <div className="text-3xl text-blue-400 font-bold">?</div>
-              )}
+              {pattern && index !== 8 && <PatternDisplay pattern={pattern} size={80} />}
+              {index === 8 && <div className="text-3xl text-blue-400 font-bold">?</div>}
             </div>
           ))}
         </div>
@@ -106,7 +117,7 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
         <h3 className="text-lg font-semibold text-gray-800 mb-6 text-center">
           Pilih jawaban yang benar:
         </h3>
-        
+
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-md mx-auto">
           {puzzle.options.map((option, index) => (
             <button
@@ -114,18 +125,19 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
               onClick={() => handleAnswerSelect(index)}
               disabled={showResult}
               className={`aspect-square border-2 rounded-lg flex items-center justify-center transition-all duration-200 ${
+                // ANTI-INTIP: hanya pilihan yang diklik yang diberi warna.
+                // Opsi yang benar TIDAK PERNAH disorot — peserta hanya tahu
+                // jawabannya Benar atau Salah, bukan jawaban yang benar.
                 selectedAnswer === index
                   ? isCorrect
                     ? 'border-green-500 bg-green-50'
                     : 'border-red-500 bg-red-50'
-                  : showResult && index === puzzle.correctAnswer
-                    ? 'border-green-500 bg-green-50'
-                    : 'border-gray-300 bg-gray-50 hover:border-blue-300 hover:bg-blue-50'
+                  : 'border-gray-300 bg-gray-50 hover:border-blue-300 hover:bg-blue-50'
               } ${showResult ? 'cursor-default' : 'cursor-pointer'}`}
             >
               <div className="relative">
                 <PatternDisplay pattern={option} size={80} />
-                
+
                 {showResult && selectedAnswer === index && (
                   <div className="absolute -top-2 -right-2">
                     {isCorrect ? (
@@ -135,24 +147,18 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
                     )}
                   </div>
                 )}
-                
-                {showResult && index === puzzle.correctAnswer && selectedAnswer !== index && (
-                  <div className="absolute -top-2 -right-2">
-                    <Check className="w-6 h-6 text-green-600 bg-white rounded-full p-1" />
-                  </div>
-                )}
               </div>
             </button>
           ))}
         </div>
-        
+
         {showResult && (
           <div className="mt-6 text-center space-y-3">
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${
-              isCorrect 
-                ? 'bg-green-100 text-green-800' 
-                : 'bg-red-100 text-red-800'
-            }`}>
+            <div
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full ${
+                isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+              }`}
+            >
               {isCorrect ? (
                 <>
                   <Check className="w-5 h-5" />
@@ -165,24 +171,18 @@ const PuzzleGame: React.FC<PuzzleGameProps> = ({ level, puzzleIndex, onAnswer })
                 </>
               )}
             </div>
-            
-            {/* Question IQ Display */}
+
             <div className="flex items-center justify-center gap-4 text-sm">
-              <div className="flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full">
-                <Brain className="w-4 h-4" />
-                <span className="font-medium">IQ: {questionIQ}</span>
-                <span className="text-xs">({getIQClassification(questionIQ)})</span>
-              </div>
-              
-              {/* Time Display */}
               <div className="flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-700 rounded-full">
                 <Clock className="w-4 h-4" />
-                <span className="font-medium">
-                  {Math.round((endTime - startTime) / 1000)}s
-                </span>
+                <span className="font-medium">{answerTime} dtk</span>
               </div>
             </div>
           </div>
+        )}
+
+        {finishing && (
+          <p className="text-center text-gray-500 mt-6">Menghitung hasil Anda...</p>
         )}
       </div>
     </div>

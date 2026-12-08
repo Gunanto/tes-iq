@@ -5,15 +5,10 @@ Bahasa Indonesia · [English (repo asli)](https://github.com/iq-misc/rpm-iq-exam
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![GitHub issues](https://img.shields.io/github/issues/Gunanto/tes-iq)](https://github.com/Gunanto/tes-iq/issues)
 [![GitHub stars](https://img.shields.io/github/stars/Gunanto/tes-iq)](https://github.com/Gunanto/tes-iq/stargazers)
-[![Demo](https://img.shields.io/badge/Demo-Live-brightgreen)](https://rpmtest.pages.dev/)
 
-Aplikasi tes IQ (SPA) berbasis Matriks Progresif Raven (RPM) — seluruh tampilan sudah diterjemahkan ke Bahasa Indonesia.
+Aplikasi tes IQ berbasis Matriks Progresif Raven (RPM) — seluruh tampilan berbahasa Indonesia, lengkap dengan panel admin, penyimpanan hasil di server, dan perlindungan anti-intip kunci jawaban.
 
 > Fork dari [iq-misc/rpm-iq-exam](https://github.com/iq-misc/rpm-iq-exam) dengan lisensi MIT. Terima kasih kepada pembuat aslinya.
-
-## [Demo Langsung](https://rpmtest.pages.dev/)
-
-Coba aplikasinya di https://rpmtest.pages.dev/ (demo repo asli, tampilannya masih Bahasa Inggris).
 
 ## Tangkapan Layar
 
@@ -23,75 +18,185 @@ Coba aplikasinya di https://rpmtest.pages.dev/ (demo repo asli, tampilannya masi
 
 ## Gambaran Umum
 
-Tes IQ adalah aplikasi web modern (SPA) berbasis tes Matriks Progresif Raven. Aplikasi ini menyediakan tes pengenalan pola yang tervalidasi secara ilmiah untuk mengukur kemampuan kognitif dan penalaran.
+Tes IQ adalah aplikasi web berbasis tes Matriks Progresif Raven. Aplikasi ini menyediakan tes pengenalan pola yang tervalidasi secara ilmiah untuk mengukur kemampuan kognitif dan penalaran.
 
 ### Fitur Utama
 
-- Soal RPM Asli: Soal berbasis pola yang tervalidasi secara ilmiah
-- Tes Adaptif: Tingkat kesulitan menyesuaikan kemampuan pengguna
-- Analisis Detail: Hasil dan analisis performa yang menyeluruh
-- Desain Responsif: Nyaman digunakan di semua perangkat
-- Aksesibilitas: Desain inklusif sesuai WCAG 2.1
-- Bahasa Indonesia: Seluruh antarmuka sudah berbahasa Indonesia
-- Tampilan Modern: Antarmuka yang intuitif dan menarik
+- **Soal RPM Asli**: Soal berbasis pola yang tervalidasi secara ilmiah
+- **Tes Adaptif**: Tingkat kesulitan menyesuaikan kemampuan pengguna
+- **Analisis Detail**: Hasil dan analisis performa yang menyeluruh
+- **Desain Responsif**: Nyaman digunakan di laptop, tablet, dan HP (mobile-first)
+- **Aksesibilitas**: Desain inklusif sesuai WCAG 2.1
+- **Bahasa Indonesia**: Seluruh antarmuka sudah berbahasa Indonesia
+- **Tampilan Modern**: Antarmuka yang intuitif dan menarik
+- **Panel Admin**: CRUD soal, manajemen hasil, ekspor CSV, dan rotasi token admin
+- **Anti-Intip Kunci Jawaban**: Kunci jawaban hanya ada di server — peserta tidak bisa melihatnya lewat browser
 
-## Mulai Cepat
+### Alur Peserta (tanpa login)
+
+1. Isi identitas: nama, status (Murid/Mahasiswa/Guru/Dosen/Umum), instansi, kecamatan, kabupaten, provinsi
+2. Pilih level (Pemula, Menengah, Lanjutan, Neraka, Khayangan, AI) — level tanpa soal terbuka tampil "Tutup"
+3. Kerjakan soal dari server — tiap jawaban langsung dinilai di server, hanya Benar/Salah yang ditampilkan
+4. Lihat hasil akhir: skor, IQ, klasifikasi, dan persentil
+
+### Alur Admin (login dengan token)
+
+1. Buka halaman utama, klik "Masuk Admin", lalu masukkan token admin 6 karakter
+2. Kelola soal: tambah (pilih level + template), edit (ganti level/template — soal dibuat ulang), hapus, buka/tutup, buat ulang, pratinjau
+3. Kelola hasil: cari/filter (nama/status/level), hapus, ekspor CSV
+4. Pengaturan: lihat token admin saat ini dan rotasi token bila perlu
+
+## Arsitektur Singkat
+
+```
+tes-iq/
+├── src/                  # Frontend React + TypeScript + Vite + Tailwind
+│   ├── App.tsx           # Alur peserta + hasil + rute admin
+│   ├── api.ts            # Klien API (peserta + admin)
+│   ├── components/
+│   │   ├── ParticipantForm.tsx   # Form identitas peserta
+│   │   ├── LevelSelection.tsx    # Pilih level (status Buka/Tutup dari server)
+│   │   ├── PuzzleGame.tsx        # Tampilan tes (soal dari server)
+│   │   ├── PatternDisplay.tsx    # Render pola SVG (matriks + opsi)
+│   │   ├── QuestionPreview.tsx   # Pratinjau soal (admin saja)
+│   │   └── AdminPanel.tsx        # Panel admin (soal, hasil, pengaturan)
+│   └── types/game.ts     # Tipe client — TANPA kunci jawaban
+└── server/               # Backend Bun + Hono (port 3000)
+    ├── index.ts          # Semua endpoint API + penyajian hasil build
+    ├── db.ts             # Lapisan database (MariaDB / SQLite fallback)
+    ├── puzzleGenerator.ts# Pembangkit soal (hanya di server)
+    ├── iq.ts             # Rumus IQ, klasifikasi, persentil (hanya di server)
+    ├── templates.ts      # Nama template soal per level (Bahasa Indonesia)
+    ├── auth.ts           # Token admin + sesi admin
+    └── seed.ts           # Buat tabel, token admin, dan 30 soal awal
+```
+
+### Keamanan Anti-Intip
+
+- Pembangkit soal (`puzzleGenerator.ts`) dan rumus IQ (`iq.ts`) hanya ada di `server/` — tidak masuk bundle JavaScript client.
+- Endpoint `POST /api/attempts` mengembalikan soal **tanpa** kunci jawaban.
+- Endpoint `POST /api/attempts/:id/answer` hanya mengembalikan `{ correct: boolean }`.
+- Selama tes, UI hanya menampilkan Benar/Salah — opsi yang benar tidak pernah disorot.
+- Di halaman hasil akhir pun kunci jawaban tidak ditampilkan.
+- Bukti: `grep -r "correctAnswer" dist/` tidak menemukan apa pun di hasil build client.
+
+### Database
+
+**Database utama/produksi adalah MariaDB** (via `mysql2`). Skema yang sama juga bisa berjalan di SQLite (`bun:sqlite`) sebagai fallback untuk pengujian lokal di komputer tanpa server MariaDB — mode ini bukan yang direkomendasikan.
+
+Tabel: `settings` (token admin), `questions` (soal), `attempts` (hasil peserta), `admin_sessions` (sesi admin). Matrix/options soal disimpan sebagai TEXT berisi JSON, timestamp sebagai TEXT format ISO 8601.
+
+## Menyiapkan MariaDB (Komputer Miss Eni)
+
+Langkah ini dilakukan sekali di komputer yang menjalankan server:
+
+1. **Instal MariaDB** (bila belum ada):
+   - Linux Mint/Ubuntu: `sudo apt install mariadb-server`
+   - Jalankan dan amankan instalasi: `sudo mysql_secure_installation`
+2. **Buat database dan pengguna** — masuk ke MariaDB sebagai root lalu jalankan:
+   ```sql
+   CREATE DATABASE tes_iq CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'tesiq'@'localhost' IDENTIFIED BY 'ganti-dengan-password-yang-kuat';
+   GRANT ALL PRIVILEGES ON tes_iq.* TO 'tesiq'@'localhost';
+   FLUSH PRIVILEGES;
+   ```
+3. **Isi file `.env`** di folder proyek (salin dari `.env.example`):
+   ```
+   DATABASE_URL=mysql://tesiq:ganti-dengan-password-yang-kuat@localhost:3306/tes_iq
+   PORT=3000
+   ```
+4. **Jalankan seed** (membuat tabel, token admin, dan 30 soal awal):
+   ```bash
+   bun install
+   bun run seed
+   ```
+   Catat **TOKEN ADMIN** 6 karakter yang ditampilkan — token ini dipakai untuk masuk ke panel admin.
+5. **Jalankan aplikasi** (lihat "Menjalankan Aplikasi" di bawah).
+
+> Catatan: bila MariaDB belum terinstal di komputer pengembangan dan hanya ingin mencoba, jalankan seed/server tanpa `DATABASE_URL` (atau `DATABASE_URL=sqlite:./tes-iq.db`) — server memakai SQLite lokal sebagai fallback pengujian.
+
+## Menjalankan Aplikasi
 
 ### Prasyarat
 
-- Node.js 18.0 atau lebih baru (atau [Bun](https://bun.sh))
-- npm, yarn, atau bun
+- [Bun](https://bun.sh) 1.4.x
+- MariaDB (produksi) — lihat "Menyiapkan MariaDB" di atas
 
-### Instalasi
-
-```bash
-# Clone repositori
-git clone https://github.com/Gunanto/tes-iq.git
-
-# Masuk ke folder proyek
-cd tes-iq
-
-# Instal dependensi
-npm install
-# atau: bun install
-
-# Jalankan server pengembangan
-npm run dev
-# atau: bun run dev
-```
-
-### Build
+### Mode Pengembangan (frontend + server terpisah)
 
 ```bash
-# Build produksi
-npm run build
-# atau: bun run build
+# Terminal 1 — server API (port 3000)
+bun run server
 
-# Pratinjau hasil build
-npm run preview
+# Terminal 2 — frontend Vite (port 5173, /api di-proxy ke :3000)
+bun run dev
 ```
 
-## Cara Menggunakan
+Buka http://localhost:5173.
 
-1. Mulai Tes: Pilih level dari halaman utama
-2. Jawab Soal: Pilih jawaban yang paling tepat dari pola yang ditampilkan
-3. Progres: Otomatis lanjut ke soal berikutnya setelah menjawab
-4. Lihat Hasil: Cek analisis detail setelah tes selesai
+### Mode Produksi (satu port)
 
-### Tentang Soal RPM
+```bash
+bun install
+bun run seed        # cukup sekali (atau setiap deploy awal)
+bun run build       # hasil build ke dist/
+bun run server      # menyajikan dist/ + API di http://localhost:3000
+```
 
-Matriks Progresif Raven:
-- Mengukur kemampuan mengenali pola
-- Tes kecerdasan yang tidak bergantung pada bahasa
-- Indikator kecerdasan cair yang diakui secara ilmiah
-- Banyak digunakan di bidang pendidikan, psikologi, dan HR
+### Perintah Lain
+
+```bash
+bun run typecheck   # Periksa TypeScript (client + server)
+bun run lint        # Periksa ESLint
+```
+
+## Variabel Environment
+
+| Variabel     | Wajib | Contoh                                        | Keterangan |
+| ------------ | ----- | --------------------------------------------- | ---------- |
+| `DATABASE_URL` | Ya (produksi) | `mysql://tesiq:password@localhost:3306/tes_iq` | MariaDB produksi. Bila kosong/`sqlite:...`, server memakai SQLite lokal (fallback dev saja). |
+| `PORT`       | Tidak | `3000`                                        | Port server. Default `3000`. |
+
+Salin `.env.example` menjadi `.env` dan isi sesuai kebutuhan. Jangan commit file `.env`.
+
+## Cara Login Admin
+
+1. Buka aplikasi, klik **"Masuk Admin"** di halaman utama.
+2. Masukkan **token admin 6 karakter** (dibuat sekali saat `bun run seed`; token selalu terlihat di tab Pengaturan panel admin).
+3. Login berhasil menghasilkan sesi admin yang berlaku **24 jam** (tersimpan di tab browser saja).
+4. **Rotasi token**: di tab Pengaturan, klik "Rotasi Token" — token baru langsung dibuat dan token lama seketika tidak berlaku.
+
+## Endpoint API (Ringkasan)
+
+### Peserta (tanpa login)
+
+| Method | Endpoint | Keterangan |
+| ------ | -------- | ---------- |
+| GET | `/api/health` | Cek server + mode database |
+| GET | `/api/levels` | Daftar level + jumlah soal terbuka |
+| POST | `/api/attempts` | Buat attempt, kembalikan soal (tanpa kunci jawaban) |
+| POST | `/api/attempts/:id/answer` | Kirim jawaban, kembaliannya hanya `{ correct }` |
+| POST | `/api/attempts/:id/finish` | Selesaikan tes, hitung skor/IQ/klasifikasi/persentil |
+
+### Admin (wajib header `Authorization: Bearer <sesi>`)
+
+| Method | Endpoint | Keterangan |
+| ------ | -------- | ---------- |
+| POST | `/api/admin/login` | Login dengan token admin |
+| GET | `/api/admin/token` | Lihat token admin saat ini |
+| POST | `/api/admin/token/rotate` | Rotasi token admin |
+| GET | `/api/admin/templates` | Nama template soal per level |
+| GET | `/api/admin/stats` | Statistik ringkas |
+| GET/POST | `/api/admin/questions` | Daftar / tambah soal |
+| PATCH/DELETE | `/api/admin/questions/:id` | Edit / hapus soal |
+| POST | `/api/admin/questions/:id/regenerate` | Buat ulang soal dari template yang sama |
+| GET/DELETE | `/api/admin/attempts` (+ `/:id`) | Daftar / hapus hasil |
+| GET | `/api/admin/attempts/export` | Ekspor semua hasil ke CSV |
 
 ## Teknologi
 
-- Frontend: React 18
-- TypeScript: Pengembangan yang type-safe
-- Build Tool: Vite
-- Styling: Tailwind CSS
+- Frontend: React 18, TypeScript, Vite, Tailwind CSS
+- Backend: Bun, Hono, mysql2 (MariaDB), bun:sqlite (fallback dev)
 - State Management: React Context / Zustand
 - Testing: Jest, React Testing Library
 - Linting: ESLint, Prettier

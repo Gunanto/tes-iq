@@ -1,4 +1,4 @@
-import { Level, Puzzle, Pattern, Shape } from '../types/game';
+import { Level, Puzzle, Pattern, Shape } from './types';
 
 const shapeTypes: Shape['type'][] = ['circle', 'square', 'triangle', 'diamond', 'cross', 'star'];
 const sizes: Shape['size'][] = ['small', 'medium', 'large'];
@@ -13,13 +13,6 @@ const createRandomShape = (overrides: Partial<Shape> = {}): Shape => {
     rotation: overrides.rotation || 0,
     position: overrides.position || { x: 0.5, y: 0.5 },
     ...overrides
-  };
-};
-
-// Helper function to clone a pattern
-const clonePattern = (pattern: Pattern): Pattern => {
-  return {
-    shapes: pattern.shapes.map(shape => ({ ...shape }))
   };
 };
 
@@ -47,8 +40,8 @@ const generateLevel1Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...baseShape, size: 'medium' }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...baseShape, size: 'medium' }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...baseShape, size: 'small' }] },
         { shapes: [{ ...baseShape, size: 'large' }] },
@@ -85,8 +78,8 @@ const generateLevel1Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...baseShape, rotation: 0 }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...baseShape, rotation: 0 }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...baseShape, rotation: 90 }] },
         { shapes: [{ ...baseShape, rotation: 180 }] },
@@ -123,8 +116,8 @@ const generateLevel1Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...baseShape, color: 'gray' }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...baseShape, color: 'gray' }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...baseShape, color: 'black' }] },
         { shapes: [{ ...baseShape, color: 'white' }] },
@@ -166,8 +159,8 @@ const generateLevel1Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [shapes[1]] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [shapes[1]] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [shapes[0]] },
         { shapes: [shapes[2]] },
@@ -206,8 +199,8 @@ const generateLevel1Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [shape1, shape2] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [shape1, shape2] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [shape1] },
         { shapes: [shape2] },
@@ -251,8 +244,8 @@ const generateLevel2Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...baseShape, size: 'medium', rotation: 180 }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...baseShape, size: 'medium', rotation: 180 }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...baseShape, size: 'medium', rotation: 45 }] },
         { shapes: [{ ...baseShape, size: 'large', rotation: 180 }] },
@@ -291,8 +284,8 @@ const generateLevel2Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...shape1, size: 'medium' }, { ...shape2, size: 'medium' }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...shape1, size: 'medium' }, { ...shape2, size: 'medium' }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...shape1, size: 'large' }, { ...shape2, size: 'small' }] },
         { shapes: [{ ...shape1, size: 'small' }, { ...shape2, size: 'large' }] },
@@ -328,8 +321,8 @@ const generateLevel2Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [createRandomShape({ type: 'square', color: 'gray', position: { x: 0.5, y: 0.5 } })] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [createRandomShape({ type: 'square', color: 'gray', position: { x: 0.5, y: 0.5 } })] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [createRandomShape({ type: 'circle', color: 'gray', position: { x: 0.5, y: 0.5 } })] },
         { shapes: [createRandomShape({ type: 'square', color: 'black', position: { x: 0.5, y: 0.5 } })] },
@@ -366,8 +359,8 @@ const generateLevel2Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...baseShape, position: { x: 0.7, y: 0.3 }, rotation: 240 }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...baseShape, position: { x: 0.7, y: 0.3 }, rotation: 240 }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...baseShape, position: { x: 0.7, y: 0.3 }, rotation: 60 }] },
         { shapes: [{ ...baseShape, position: { x: 0.5, y: 0.5 }, rotation: 240 }] },
@@ -407,8 +400,8 @@ const generateLevel2Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [shape1, shape2, shape3] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [shape1, shape2, shape3] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [shape1, shape2] },
         { shapes: [shape2, shape3] },
@@ -452,8 +445,8 @@ const generateLevel3Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [{ ...baseShape, size: 'medium', color: 'gray', rotation: 180, position: { x: 0.5, y: 0.5 } }] };
-      const options = [
+      const correctAnswer: Pattern = { shapes: [{ ...baseShape, size: 'medium', color: 'gray', rotation: 180, position: { x: 0.5, y: 0.5 } }] };
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [{ ...baseShape, size: 'medium', color: 'black', rotation: 180, position: { x: 0.5, y: 0.5 } }] },
         { shapes: [{ ...baseShape, size: 'large', color: 'gray', rotation: 180, position: { x: 0.5, y: 0.5 } }] },
@@ -521,7 +514,7 @@ const generateLevel3Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [
+      const correctAnswer: Pattern = { shapes: [
         { ...shape1, position: { x: 0.3, y: 0.3 }, size: 'large' },
         { ...shape2, position: { x: 0.7, y: 0.3 }, size: 'medium' },
         { ...shape3, position: { x: 0.5, y: 0.7 }, size: 'small' },
@@ -529,7 +522,7 @@ const generateLevel3Puzzle = (puzzleIndex: number): Puzzle => {
         { ...shape3, position: { x: 0.7, y: 0.7 }, size: 'medium' }
       ]};
       
-      const options = [
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [
           { ...shape1, position: { x: 0.3, y: 0.3 }, size: 'large' },
@@ -617,14 +610,14 @@ const generateLevel4Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [
+      const correctAnswer: Pattern = { shapes: [
         { ...baseShape3, size: 'medium', color: 'gray', rotation: 180 },
         { ...baseShape4, size: 'small', color: 'white', rotation: 180 },
         { ...baseShape1, size: 'large', color: 'black', rotation: 270 },
         { ...baseShape2, size: 'medium', color: 'gray', rotation: 225 }
       ]};
       
-      const options = [
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [
           { ...baseShape3, size: 'large', color: 'gray', rotation: 180 },
@@ -705,7 +698,7 @@ const generateLevel5Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [
+      const correctAnswer: Pattern = { shapes: [
         { ...shapes[0], position: { x: 0.15, y: 0.2 }, size: 'large', color: 'black' },
         { ...shapes[1], position: { x: 0.4, y: 0.4 }, size: 'medium', color: 'gray' },
         { ...shapes[0], position: { x: 0.6, y: 0.6 }, size: 'small', color: 'white' },
@@ -713,7 +706,7 @@ const generateLevel5Puzzle = (puzzleIndex: number): Puzzle => {
         { ...shapes[2], position: { x: 0.5, y: 0.1 }, size: 'small', color: 'gray' }
       ]};
       
-      const options = [
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [createRandomShape(), createRandomShape(), createRandomShape()] },
         { shapes: [createRandomShape(), createRandomShape()] },
@@ -798,7 +791,7 @@ const generateLevel6Puzzle = (puzzleIndex: number): Puzzle => {
         ]
       ];
       
-      const correctAnswer = { shapes: [
+      const correctAnswer: Pattern = { shapes: [
         { ...allShapes[3], position: { x: 0.2, y: 0.2 }, size: 'medium', color: 'black', rotation: 300 },
         { ...allShapes[4], position: { x: 0.3, y: 0.3 }, size: 'large', color: 'white', rotation: 0 },
         { ...allShapes[5], position: { x: 0.4, y: 0.4 }, size: 'small', color: 'gray', rotation: 60 },
@@ -808,7 +801,7 @@ const generateLevel6Puzzle = (puzzleIndex: number): Puzzle => {
         { ...allShapes[4], position: { x: 0.8, y: 0.8 }, size: 'medium', color: 'black', rotation: 300 }
       ]};
       
-      const options = [
+      const options: Pattern[] = [
         correctAnswer,
         { shapes: [createRandomShape(), createRandomShape(), createRandomShape(), createRandomShape()] },
         { shapes: [createRandomShape(), createRandomShape(), createRandomShape()] },
